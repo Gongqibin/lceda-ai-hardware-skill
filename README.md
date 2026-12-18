@@ -1,8 +1,9 @@
 # 一创EDA · 规则驱动的原理图/PCB AI 设计 Skill
 
-> 公开开发仓库 · 参赛话题：`#嘉立创EDA AI生态热身赛`
+> 公开仓库：https://github.com/Gongqibin/lceda-ai-hardware-skill
+> 参赛话题：`#嘉立创EDA AI生态热身赛`
 > 目标赛事：[AI驱动硬件开发工具生态热身赛](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
-> 当前状态：**真实开发中的初始公开快照**（2026-12-18 建立）。
+> 当前状态：**真实开发中的初始公开快照**（2026-12-18 建立并推送）。
 
 ## 这是什么
 
@@ -113,5 +114,6 @@
 
 ## 开发记录
 
-- 2026-12-18：建立公开仓库的初始真实快照（本 commit）。
+- 2026-12-18：建立真实本地仓库并完成首笔公开快照提交。
+- 2026-12-18：创建 GitHub 公开仓库 `Gongqibin/lceda-ai-hardware-skill` 并推送 `main`；设置仓库主题与真实作者身份。
 - 后续 commit 记录实际功能、测试、修复与视频/发布材料。
