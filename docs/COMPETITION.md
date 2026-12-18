@@ -19,6 +19,7 @@
 - [x] GitHub 公开仓库建立并推送：https://github.com/Gongqibin/lceda-ai-hardware-skill （2026-12-18，作者 Gongqibin）。
 - [x] 首个真实完整工程示例：`examples/stm32f103c8t6-minimal/`（`.eprj3` 源码、原理图、PCB、审核表）。
 - [x] 本次生成过程录屏：`demo/stm32f103c8t6-build-2026-12-19.mp4`。
+- [x] 多平台打包：通用 Agent Skill、豆包技能、豆包知识库流程版（12 份分册 + 单文件合集 + 提示词）。模板格式整理完成，豆包/第三方客户端实机导入待验证；DSH 路径已实际使用。
 
 未完成（赛事硬材料，不能声称已完成）：
 - [ ] 至少 3 个可复现的测试案例与运行命令（目前是真实示例 + 录屏，不是自动化测试集）。

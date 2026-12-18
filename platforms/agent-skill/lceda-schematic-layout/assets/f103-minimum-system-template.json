@@ -1,0 +1,227 @@
+{
+  "name": "F103 最小系统板模块电路规则模板",
+  "version": "1.0",
+  "source": {
+    "title": "立创·地阔星 STM32F103C8T6 开发板",
+    "sheet": "F103 / core",
+    "date": "2024-06-13",
+    "pdf": "f103-minimum-system-reference.pdf",
+    "pageImage": "f103-minimum-system-reference.png",
+    "modulesDir": "f103-modules/"
+  },
+  "scope": "最小系统板的模块电路规则、元件取值和网名参考。实际设计要按所选 LDO、晶振 CL、USB 防护和结构要求核对数据手册，不能无条件照抄。",
+  "moduleChecklist": [
+    "Type-C 供电/下载",
+    "LDO 5V 转 3.3V",
+    "主控电源滤波（每路 VDD/VDDA 一颗 100nF）",
+    "复位电路",
+    "BOOT 模式选择",
+    "SWD 下载接口",
+    "8MHz + 32.768kHz 晶振电路",
+    "LED 指示电路",
+    "扩展排针接口",
+    "STM32F103C8T6 主控"
+  ],
+  "sheetStyle": [
+    "按功能拆成独立模块框，每个模块框内只放本模块器件和电源/地符号。",
+    "模块之间靠功能网络名互连：NRST、BOOT0/BOOT1、OSC_IN/OSC_OUT、OSC32_IN/OSC32_OUT、USB_D+_PA12、USB_D-_PA11、PA13/SWDIO、PA14/SWCLK、PA9/USART1_TX、PA10/USART1_RX 等。",
+    "每个模块就近放 3V3/+5V 电源符号和 GND 符号，配合母线/结点；位号、值、网络标号都要可见且不重叠。",
+    "参考板模块框是绿色、标题在右下；套用到当前项目时，框色和标题位置按当前项目的模板规则（例如黑色框、标题在下方）统一处理。",
+    "SWD、BOOT、扩展口用 2.54mm 排针；Type-C 用 16 脚 USB-C 母座。"
+  ],
+  "modules": {
+    "type-c": {
+      "title": "Type-C 供电/下载",
+      "component": "USB1 16-pin Type-C",
+      "connections": [
+        "CC1(4) -> R10 5.1kΩ -> GND；CC2(10) -> R9 5.1kΩ -> GND（作为 UFP/受电设备）",
+        "DP1(6) + DP2(8) 并接 -> USB_D+_PA12；DN1(7) + DN2(5) 并接 -> USB_D-_PA11",
+        "D+（USB_D+_PA12）-> R11 1.5kΩ -> 3V3（USB Full-Speed 设备上拉）",
+        "VBUS(2,11) -> +5V；GND(1,12) + SHELL(13,14) -> GND",
+        "SBU1(9)、SBU2(3) -> NC（绿色 X）"
+      ],
+      "netNames": ["+5V", "3V3", "GND", "USB_D+_PA12", "USB_D-_PA11"],
+      "notes": [
+        "参考板没有串阻/ESD；建议按使用场景加 USBLC6-2SC6 等 ESD 器件，必要时加 22Ω 串阻。",
+        "R11 1.5kΩ 只上拉 D+ 到 3.3V；不要误拉到 D-。"
+      ]
+    },
+    "ldo": {
+      "title": "LDO-5V转3.3V电路",
+      "component": "LDO1 5-pin：1 VIN、2 VSS、3 CE、4 NC、5 VOUT",
+      "connections": [
+        "VIN(1) + CE(3) -> +5V（CE 接 VIN，常开）",
+        "VSS(2) -> GND；NC(4) -> 不连接",
+        "VOUT(5) -> 3V3",
+        "输入：+5V -> C23 1uF -> GND、+5V -> C15 100nF -> GND",
+        "输出：3V3 -> C16 100nF -> GND、3V3 -> C24 1uF -> GND"
+      ],
+      "layout": "输入轨和输出轨在上方，公共 GND 轨在下方；1uF 放外侧、100nF 放靠近芯片引脚；CE 用短竖线接 VIN；VSS 下接 GND；各节点打结点。",
+      "notes": [
+        "1uF 是参考值；AMS1117 等 LDO 通常要求 10uF 输出电容，必须按具体 LDO 数据手册选。",
+        "CE 直接接 VIN 意味着上电即开，无法软件关断。"
+      ]
+    },
+    "led": {
+      "title": "LED指示电路",
+      "connections": [
+        "3V3 -> R12 1kΩ -> LED1 阳极 -> 阴极 GND（电源指示灯，常亮）",
+        "PC13 -> R13 1kΩ -> LED2 阳极 -> 阴极 GND（PC13 高电平点亮）"
+      ],
+      "netNames": ["3V3", "PC13", "GND"],
+      "notes": [
+        "LED 阴极接地，电阻在高侧；PC13 高电平点亮。",
+        "PC13 位于备份域附近、驱动能力有限，1kΩ 限流较安全。"
+      ]
+    },
+    "reset": {
+      "title": "复位电路",
+      "connections": [
+        "3V3 -> R14 10kΩ -> NRST",
+        "NRST -> C17 100nF -> GND",
+        "NRST -> SW1（2 脚按键）-> GND",
+        "NRST 网络标号放在上节点水平线上"
+      ],
+      "netNames": ["3V3", "NRST", "GND"],
+      "layout": "R14 与 C17 同一列，按键 SW1 在左侧；上节点横线连接 R14 下端、SW1 上端、C17 上端和 NRST 标号；下节点横线连接 SW1 下端、C17 下端和 GND；上下节点各打结点。",
+      "notes": ["10kΩ + 100nF 是 F103 最小板的常用默认值。"]
+    },
+    "boot": {
+      "title": "BOOT模式选择",
+      "components": [
+        "H3 三脚排针：1 脚 3V3、2 脚中心、3 脚 GND",
+        "H4 三脚排针：1 脚 3V3、2 脚中心、3 脚 GND",
+        "R16 10kΩ 串在 BOOT0 与 H3 中心脚之间",
+        "R15 10kΩ 串在 BOOT1 与 H4 中心脚之间"
+      ],
+      "connections": [
+        "H3.2 -> R16 -> BOOT0；H4.2 -> R15 -> BOOT1",
+        "H3.1/H4.1 -> 3V3；H3.3/H4.3 -> GND",
+        "跳线帽短接 2-3：BOOT 经 10kΩ 下拉到 GND；短接 1-2：经 10kΩ 上拉到 3V3"
+      ],
+      "netNames": ["3V3", "GND", "BOOT0", "BOOT1"],
+      "notes": [
+        "风险：跳线帽不插时中心脚悬空，10kΩ 串联在支路里不能提供默认下拉。"
+      ],
+      "recommendedFix": "若不保证默认插 2-3 跳线，请把 BOOT0/BOOT1 各用 10kΩ 下拉到 GND，再用跳线/开关短接到 3V3（或使用 2 脚跳线 + 下拉）。"
+    },
+    "mcu-decoupling": {
+      "title": "主控电源滤波",
+      "connections": ["C18、C19、C20、C21 均为 100nF，并联在 3V3 与 GND 之间"],
+      "layout": "四颗电容竖排一排；上方 3V3 母线、下方 GND 母线；电源/地符号在一端；内部连接点打结点，两端电容为拐角。",
+      "notes": [
+        "参考板给 VDD_1、VDD_2、VDD_3、VDDA 共四路各配一颗 100nF。",
+        "LDO 端已有 1uF；若主控离 LDO 较远，可在主控附近再加 1uF 储能电容。"
+      ]
+    },
+    "mcu-core": {
+      "title": "STM32F103C8T6",
+      "component": "U1 STM32F103C8T6 LQFP48",
+      "connections": [
+        "pin1 VBAT -> VBAT（参考板单独引出；本工程若不用电池应接 3V3）",
+        "pin2 PC13 -> PC13；pin3 PC14 -> OSC32_IN；pin4 PC15 -> OSC32_OUT",
+        "pin5 PD0 -> OSC_IN；pin6 PD1 -> OSC_OUT；pin7 NRST -> NRST",
+        "pin8 VSSA -> GND；pin9 VDDA -> 3V3",
+        "pin10-17 PA0-PA7；pin18 PB0；pin19 PB1；pin20 PB2 -> BOOT1；pin21 PB10；pin22 PB11",
+        "pin23 VSS_1 -> GND；pin24 VDD_1 -> 3V3",
+        "pin25-28 PB12-PB15；pin29 PA8；pin30 PA9 -> PA9/USART1_TX；pin31 PA10 -> PA10/USART1_RX",
+        "pin32 PA11 -> USB_D-_PA11；pin33 PA12 -> USB_D+_PA12",
+        "pin34 PA13 -> PA13/SWDIO；pin35 VSS_2 -> GND；pin36 VDD_2 -> 3V3",
+        "pin37 PA14 -> PA14/SWCLK；pin38 PA15；pin39-43 PB3-PB7；pin44 BOOT0",
+        "pin45 PB8；pin46 PB9；pin47 VSS_3 -> GND；pin48 VDD_3 -> 3V3"
+      ],
+      "notes": [
+        "参考板 VBAT 没有接 3V3，只把 VBAT 引到 H2 pin20；无备用电池时必须把 VBAT 接到 3V3（0Ω/跳线/直接连），否则备份域可能无电。",
+        "所有 GPIO 都带功能网络名并引到扩展排针，避免不命名网络。",
+        "SWD 用 PA13/PA14；USB 用 PA11/PA12；UART1 用 PA9/PA10。"
+      ],
+      "pinNetMap": {
+        "1": "VBAT", "2": "PC13", "3": "OSC32_IN", "4": "OSC32_OUT", "5": "OSC_IN", "6": "OSC_OUT", "7": "NRST", "8": "GND", "9": "3V3",
+        "10": "PA0", "11": "PA1", "12": "PA2", "13": "PA3", "14": "PA4", "15": "PA5", "16": "PA6", "17": "PA7", "18": "PB0", "19": "PB1", "20": "BOOT1",
+        "21": "PB10", "22": "PB11", "23": "GND", "24": "3V3", "25": "PB12", "26": "PB13", "27": "PB14", "28": "PB15", "29": "PA8", "30": "PA9/USART1_TX",
+        "31": "PA10/USART1_RX", "32": "USB_D-_PA11", "33": "USB_D+_PA12", "34": "PA13/SWDIO", "35": "GND", "36": "3V3", "37": "PA14/SWCLK", "38": "PA15",
+        "39": "PB3", "40": "PB4", "41": "PB5", "42": "PB6", "43": "PB7", "44": "BOOT0", "45": "PB8", "46": "PB9", "47": "GND", "48": "3V3"
+      }
+    },
+    "swd": {
+      "title": "SWD下载接口",
+      "connections": [
+        "H1 四脚排针：1 GND、2 PA14/SWCLK、3 PA13/SWDIO、4 3V3",
+        "C22 100nF 并在 3V3 与 GND 之间，放在 H1 附近"
+      ],
+      "netNames": ["3V3", "GND", "PA13/SWDIO", "PA14/SWCLK"],
+      "notes": [
+        "参考板 SWD 是 4 脚，不含 NRST；需要硬件复位下载时建议改成 5 脚并引出 NRST。",
+        "排针 pin4 在上、pin1 在下；C22 与排针同一模块。"
+      ]
+    },
+    "crystal": {
+      "title": "晶振电路",
+      "8MHz": {
+        "crystal": "X3 8MHz 4 脚晶振",
+        "connections": [
+          "pin1 -> OSC_IN；pin3 -> OSC_OUT；pin2/pin4（外壳）-> GND",
+          "C34 12pF：OSC_IN -> GND",
+          "C33 12pF：OSC_OUT -> GND"
+        ],
+        "netNames": ["OSC_IN", "OSC_OUT", "GND"]
+      },
+      "32k": {
+        "crystal": "X5 32.768kHz 2 脚晶振",
+        "connections": [
+          "左端 -> OSC32_IN；右端 -> OSC32_OUT",
+          "C27 12pF：OSC32_IN -> GND",
+          "C28 12pF：OSC32_OUT -> GND"
+        ],
+        "netNames": ["OSC32_IN", "OSC32_OUT", "GND"]
+      },
+      "notes": [
+        "参考板负载电容 12pF；实际值按晶体 CL 与 PCB 寄生电容计算，CL = C1*C2/(C1+C2)+Cstray。",
+        "4 脚晶振的外壳脚要接地。",
+        "本工程当前 Y1 8MHz 用 20pF、Y2 32.768k 用 10pF，不要在本工程里盲目改成 12pF。"
+      ]
+    },
+    "expansion": {
+      "title": "扩展排针接口",
+      "headers": {
+        "H2": ["GND", "GND", "3V3", "NRST", "PB11", "PB10", "PB1", "PB0", "PA7", "PA6", "PA5", "PA4", "PA3", "PA2", "PA1", "PA0", "OSC32_OUT", "OSC32_IN", "PC13", "VBAT"],
+        "H5": ["3V3", "GND", "+5V", "PB9", "PB8", "PB7", "PB6", "PB5", "PB4", "PB3", "PA15", "USB_D+_PA12", "USB_D-_PA11", "PA10/USART1_RX", "PA9/USART1_TX", "PA8", "PB15", "PB14", "PB13", "PB12"]
+      },
+      "note": "H2/H5 都是 1x20 2.54mm 排针，H2 pin1 在下方、pin20 在上方；H5 pin1 在上方、pin20 在下方。数组按 pin1..pin20 顺序。",
+      "notes": [
+        "H2 引出 GND/3V3/NRST/BOOT复用脚/GPIO/OSC32/PC13/VBAT；H5 引出 3V3/GND/+5V/GPIO/USB/UART。",
+        "参考板 VBAT 只在 H2 pin20 引出；不接电池时要和 3V3 短接。"
+      ]
+    }
+  },
+  "netNaming": [
+    "时钟：8MHz 用 OSC_IN/OSC_OUT；32.768kHz 用 OSC32_IN/OSC32_OUT。",
+    "复位：NRST；启动：BOOT0/BOOT1。",
+    "USB：USB_D+_PA12、USB_D-_PA11（功能名 + MCU 引脚）。",
+    "SWD：PA13/SWDIO、PA14/SWCLK（引脚 + 功能）。",
+    "UART：PA9/USART1_TX、PA10/USART1_RX。",
+    "普通 GPIO：PA0..PA15、PB0..PB15、PC13。",
+    "电源网络：+5V、3V3、GND、VBAT。"
+  ],
+  "caveats": [
+    "VBAT 在参考板上未接 3V3，只引到 H2 pin20；无电池时必须接 3V3，或增加纽扣电池/跳线。",
+    "BOOT0/BOOT1 的 10kΩ 在参考图里是串在跳线中心脚与网络之间；跳线不插时中心脚悬空，严格设计应另加 10kΩ 下拉到 GND 或保证默认短接 2-3。",
+    "Type-C 参考电路没有 ESD/串阻；正式板建议加 USB ESD 和可选 22Ω 串阻。",
+    "LDO 输出 1uF 只适用于参考 LDO；如换 AMS1117 等需按其数据手册用 10uF 输出电容。",
+    "8MHz/32k 晶振负载电容 12pF 是参考值，需按晶体 CL 重新计算；不要盲改现有工程。",
+    "参考板 SWD 4 脚没有 NRST；需要硬件复位下载时改成 5 脚或从 H2 pin4 引 NRST。",
+    "参考板模块框为绿色、标题在右下；套用到当前项目时保持当前项目的框/标题风格一致，不要混用。"
+  ],
+  "verification": [
+    "3V3 网络包含 U1 的 VDD_1/VDD_2/VDD_3/VDDA 以及 LDO 的 VOUT；GND 包含 U1 所有 VSS/VSSA、Type-C GND/SHELL、LDO VSS、所有电容接地端。",
+    "Type-C：CC1/CC2 各有 5.1kΩ 到 GND；D+ 有 1.5kΩ 到 3V3；D+/D- 分别到 PA12/PA11。",
+    "LDO：VIN 和 CE 接 +5V；VSS 接 GND；NC 悬空；输入/输出各有 1uF+100nF。",
+    "复位：3V3-R14-NRST；NRST-C17-GND；NRST-SW1-GND。",
+    "BOOT：BOOT0/BOOT1 有确定的默认电平（下拉或跳线默认 2-3）。",
+    "去耦：每个 VDD/VDDA 引脚附近有 100nF；总数量与电源引脚数匹配。",
+    "晶振：OSC_IN/OSC_OUT、OSC32_IN/OSC32_OUT 各有负载电容到 GND；4 脚晶振外壳脚接地。",
+    "SWD：4 脚顺序为 3V3/SWDIO/SWCLK/GND，3V3-GND 有 100nF。",
+    "扩展口：H2/H5 的 3V3/GND/+5V/NRST/VBAT 与 GPIO 分配和参考表一致。",
+    "没有 $1N... 临时网络、没有未命名的电源脚、没有把 VBAT/BOOT 悬空。"
+  ]
+}

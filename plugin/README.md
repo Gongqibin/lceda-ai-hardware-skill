@@ -2,6 +2,8 @@
 
 一个 DeepSeek Harness 插件：注册 `lceda-schematic-layout` 技能，教 Agent 用 `easyeda-api` 桥接把嘉立创EDA专业版（EasyEDA Pro）原理图按参考模板重新排版。
 
+> 多平台入口：仓库根 `platforms/` 另有通用 Agent Skill、豆包技能、豆包知识库流程版。本 README 只说明 DSH 原生插件；其他平台见仓库的 `platforms/README.md`。
+
 ## 它能做什么
 
 - **画图前参考总则**：每次画/改原理图前先读 `assets/schematic-design-reference.md`，把四篇规范文章中的需求/选型、可读性、电气/接口和审核原则带进本次绘制
