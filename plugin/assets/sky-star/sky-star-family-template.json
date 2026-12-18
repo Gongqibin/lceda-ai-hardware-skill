@@ -1,0 +1,270 @@
+{
+  "name": "天空星系列参考板电路规则模板（核心板 + 筑基学习板）",
+  "version": "1.0",
+  "sources": {
+    "coreBoard": {
+      "title": "立创梁山派·天空星开发板",
+      "pdf": "reference/sky-star-core-board.pdf",
+      "pages": 9,
+      "pagesDir": "pages/core/",
+      "moduleSummary": ["层次总框图", "按钮和用户LED", "供电部分", "TF卡与SPI FLASH", "LQFP-100最小系统原理图1（引脚定义与分配）", "LQFP-100最小系统原理图2（国产芯片兼容）", "双路80pin排针", "开发板调试接口", "螺丝孔"]
+    },
+    "learningBoard": {
+      "title": "天空星·筑基学习板",
+      "pdf": "reference/sky-star-learning-board.pdf",
+      "pages": 20,
+      "pagesDir": "pages/learning/",
+      "moduleSummary": ["PIN_OUT（核心板接口与独立3.3V/电流限制）", "MAIN POWER SUPPLY", "ISOLATED POWER SUPPLY", "ETH", "CAN-RS485", "EXT-SDIO-SPI-2xUART-INDEP-UART", "SPI DEVICE", "AUDIO", "POWER AMP", "I2C DEVICE", "I2C GPIO EXP", "INT_STEP_MOTOR_DRIVE", "EXT_STEP_MOTOR_CONNECTOR", "DC_MOTOR_DRIVE", "ENCODER", "WS2812", "BEEP ADC SERVO DS18B20", "HX711", "LED KEY EC11 RELAY LCD", "FUNCTION SELECTION"]
+    }
+  },
+  "architecture": {
+    "coreBoard": "9 页核心板：LQFP-100 多 MCU 兼容最小系统，板载 USB Type-C、ESD/保险丝、5V→3.3V LDO、双晶振、去耦、复位/BOOT/唤醒按键、用户 LED、TF 卡和 SPI FLASH（可屏蔽/选贴）、2x5 调试口、双 80pin 排针。",
+    "learningBoard": "20 页底板：通过 H1/H2 两个 2x20 排母插天空星核心板，再经 P1/P2 两个 2x20 排针引出；包含电源入口保护、5V Buck、多路限流 3.3V/5V、USB 防倒灌、隔离 5V、以太网、CAN/RS485、TF/SPI、音频、I2C 器件、GPIO 扩展、步进/直流电机、编码器、WS2812、蜂鸣器、ADC/舵机/DS18B20、HX711、继电器/LCD、功能选择电路。",
+    "boardToBoard": "核心板 P1/P2 为两个 2x20 2.54mm 排针（双路80pin），底板 H1/H2 为对应排母，P1/P2 为并联引出的排针；GPIO、+5V、3V3、GND、AGND、EXT_BAT、EXT_PIN_VERF+ 等随排针传递。",
+    "powerDomains": "USB_IN_+5V、PIN_IN_+5V、+5V、DCDC_OUT_VCC_5V、SKYSTAR_+3V3（核心板专用）、ONBOARD_+3V3、EXT_+3V3_OUT、EXT_+5V0_OUT、IPS1_VCC_5V/IPS1_GND、IPS2_VCC_5V/IPS2_GND、VBAT/EXT_BAT。"
+  },
+  "coreBoard": {
+    "page2_buttonsLED": {
+      "title": "按钮和用户LED",
+      "reset": "NRST：+3V3→R24 10kΩ→NRST；C25 100nF 从 NRST 到 GND；SW1 四脚轻触按键从 NRST 到 GND；节点只有一个 NRST 标号。",
+      "wakeButton": "WKUP：WKUP→R25 10kΩ→节点；节点经 R27 10kΩ 下拉到 GND，C26 100nF 到 GND；SW2 把节点接到 +3V3（按下拉高）；R25 为串联保护。",
+      "dfuButton": "BOOT0：BOOT0→R26 10kΩ→节点；节点经 R28 10kΩ 下拉到 GND，C27 100nF 到 GND；SW3 把节点接到 +3V3；DFU 按下拉高 BOOT0。",
+      "userLED": "PB2(BOOT1)→LED2→R29 2kΩ→GND，PB2 同时经 R30 10kΩ 下拉到 GND；高电平点亮；PB2 与 BOOT1 共用，注意上下拉。",
+      "labels": ["NRST", "WKUP", "BOOT0", "PB2(BOOT1)"]
+    },
+    "page3_powerUSB": {
+      "title": "供电部分",
+      "usb": "U2 USB Type-C：CC1/CC2 各经 5.1kΩ 到 GND；D+ 经 R13 1.5kΩ 上拉到 +3V3（按 MCU 选贴，STM32F1 需要）；DP1/DP2、DN1/DN2 经 D2 ESD 阵列和 R9/R12 22Ω 串阻到 USB_FS_P/USB_FS_N；SBU 不接。",
+      "inputProtection": "USB_IN_+5V 与 PIN_IN_+5V 两路输入做防反接/防倒灌汇入 +5V；F1 500mA 过流；D2 做数据口 ESD；参考注释列出 ESD、钳位过压、过流、防反接四项。",
+      "ldo": "U3 SCJA1117B-XXX-A：+5V→+3V3，C19/C20 各 10uF；GND；钽电容；输出供核心板 3.3V。",
+      "led": "+3V3→LED1→R14 2kΩ→GND 电源指示灯。",
+      "battery": "B1 RTC 电池不贴（DNP）；U4 REF3030AIDBZR 外部基准不贴（DNP），C21 470nF。"
+    },
+    "page4_tfFlash": {
+      "title": "TF卡与SPI FLASH",
+      "tf": "TF 卡：CMD、D0-D3 用 R15-R19 47kΩ 上拉到 +3V3；CLK 串 R21 22Ω；C22 10uF、C23 100nF 去耦；卡检测 CD 经 R20 47kΩ 上拉；D4-D9 ESD（可选/不贴）。RN1/RN2 为 0Ω 排阻，不贴时 TF 卡信号与 MCU 隔离。",
+      "spiFlash": "U5 SPI FLASH（W25Q128 类）：CS 经 R22 10kΩ 上拉；SCK 串 R23 22Ω；C24 100nF；RN3 为 0Ω 排阻，不贴时屏蔽 SPI FLASH；参考板 U5 画叉表示默认不贴。",
+      "selection": "TF/FLASH 均通过 0Ω 排阻可选接入；不用/为了隔离时保持不贴。"
+    },
+    "page5_lqfp100Signal": {
+      "title": "LQFP-100最小系统1（引脚定义与分配）",
+      "compatible": ["STM32F407Vx", "STM32F103Vx", "GD32F470Vx", "GD32F407Vx", "GD32F103Vx", "AT32F403A/407Vx", "AT32F435/437Vx"],
+      "clocks": "8MHz X1（SMD3225-4P）配 C1/C2 20pF；32.768kHz X2（SMD3215-2P）配 C3/C4 12pF；注释要求 32k 晶振负载电容 <=7pF。",
+      "pins": "LQFP100 的 8MHz 用 PH0/PH1（OSC_IN/OSC_OUT），32.768k 用 PC14/PC15（OSC32_IN/OSC32_OUT）；NRST、BOOT0、PA13/SWDIO、PA14/SWCLK、PB3/SWO、PA1/PA2/PA7 等引出；UART/USB/GPIO 全部用功能网络名。",
+      "ioGroups": "PA0-PA15、PB0-PB15、PC0-PC15、PD0-PD15、PE0-PE15 以端口组引出，供底板/排针映射。"
+    },
+    "page6_lqfp100PowerCompat": {
+      "title": "LQFP-100最小系统2（国产芯片兼容）",
+      "vbat": "VBAT：D1 BAV70 做 +3V3/EXT_BAT 的双二极管 OR；R3 0Ω 默认把 VBAT 接 +3V3；使用外部电池时建议去掉 R3；C7 100nF。",
+      "vddDecoupling": "VDD_1/2/3 与 VDDA 供 +3V3；C12 10uF，C13-C18 六颗 100nF；注释：每对供电脚都放一个 100nF，注意电流回流路径。",
+      "analog": "VDDA 由 +3V3 经磁珠/0Ω 滤波后供电；AGND 与 GND 经 R8 0Ω 单点连接。",
+      "vref": "VREF+：C5 1uF(N)、C6 100nF(N)、R1/R2 0Ω(N)；外部基准 U4/REF3030 可选，EXT_CHIP_VERF+/EXT_PIN_VERF+ 说明按需使用。",
+      "vcap": "VCAP_1/2 用 C8/C9 2.2uF（STM32F407 需要；其它芯片按表不贴）。",
+      "bomTable": {
+        "columns": ["R5", "R6", "R7", "C8", "C9"],
+        "GD32F407Vx": ["贴", "不贴", "不贴", "不贴", "不贴"],
+        "GD32F470Vx": ["贴", "不贴", "不贴", "不贴", "不贴"],
+        "GD32F103Vx": ["不贴", "贴", "贴", "不贴", "不贴"],
+        "STM32F407Vx": ["贴", "不贴", "不贴", "贴", "贴"],
+        "STM32F103Vx": ["不贴", "贴", "贴", "不贴", "不贴"],
+        "AT32F403A/407Vx": ["不贴", "贴", "贴", "不贴", "不贴"],
+        "AT32F435/437Vx": ["不贴", "不贴", "不贴", "不贴", "不贴"]
+      },
+      "note": "R5/R6/R7 为 0Ω 兼容选择；C8/C9 为 2.2uF VCAP 电容。原理图按不同 MCU 的电源/VCAP 脚位做 BOM 选贴，画图时布局要兼容 7 种芯片。"
+    },
+    "page7_headers": {
+      "title": "双路80pin排针",
+      "connectors": "P1/P2 两个 2x20 2.54mm 排针（共 80pin）；P1=左边 40pin，P2=右边 40pin；PA0-PA15/PB0-PB15/PC0-PC13/PD0-PD15/PE0-PE15 及 +5V/+3V3/GND/AGND/EXT_BAT_PIN+/EXT_PIN_VERF+ 按参考图映射。",
+      "note": "与底板 H1/H2 排母一一对应；P1/P2 引脚分配以原理图为准，改板时应保持引脚位置兼容核心板。"
+    },
+    "page8_debug": {
+      "title": "开发板调试接口",
+      "connector": "H1 2x5 2.54mm 调试排针：SWDIO、SWCLK、SWO、NRST、USART1_TX、USART1_RX、+3V3、+5V、GND。",
+      "note": "SWO 可当串口输出/硬件跟踪；图纸说明 SWCLK/SWDIO 相邻引脚为 GND，用双排线可支持更高调试频率。"
+    },
+    "page9_holes": {
+      "title": "螺丝孔",
+      "note": "4 个安装孔接 GND；核心板与底板均留固定孔。"
+    }
+  },
+  "learningBoard": {
+    "page1_interface": {
+      "title": "PIN_OUT（核心板接口）",
+      "connectors": "H1/H2 两个 2x20 排母接核心板；P1/P2 两个 2x20 排针把同一组信号引出；4 颗固定孔/螺丝。",
+      "power": "DCDC_OUT_VCC_5V 经 U1 SCJA1117B-XXX-A 产生板载 +3V3（C1 10uF/C2 100nF 输入，C3 10uF/C4 100nF 输出）；核心板 SKYSTAR_+3V3 再由 U2 MT9700-N 限流开关供给（R2 1kΩ，Iset≈747mA，C5/C6 输入 10uF+100nF，C7/C8 输出 10uF+100nF，TP1/TP2）。",
+      "note": "单独给核心板一路限流 3.3V，底板外设意外短路不影响核心板供电；P1/P2 上 EXT_+5V0_OUT/EXT_+3V3_OUT 与 USB_IN_+5V 分列。"
+    },
+    "page2_mainPower": {
+      "title": "MAIN POWER SUPPLY",
+      "input": "DC 8-24V 输入；SW1 电源开关 5A；U4 30V 5A 2920 自恢复保险丝；D3 SMCJ26A 单向 TVS（26V 截止，38.6A 峰值，28.9V 击穿）；输入电流检测 INA226 + 15mΩ 采样电阻；C9/C10 220uF/50V 输入电解。",
+      "buck": "XL4015E1：8-24V→5V；L1 47uH 5A；D1 SS1045；C11 1uF、C12 330uF/35V 等；反馈 R6 10kΩ、R10 3.3kΩ，VOUT≈5.039V；过压自动断开：TL431 + PNP + P-MOS，约 5.3V 关断。",
+      "rails": "DCDC_OUT_VCC_5V 后级用多路 LDO/限流开关：U8/U9 SCJA1117B-XXX-A 产生 ONBOARD_+3V3/EXT_+3V3_OUT，输入/输出各 10uF+100nF；U11/U12 MT9700-N（R14/R15 1kΩ）做 747mA 3.3V 限流输出；U10 MT9700-N（R13 3.4kΩ）做 2A 5V 限流输出到 EXT_+5V0_OUT；U14 MT9700-N（R16 3.4kΩ）做 USB 5V 防倒灌→DCDC_OUT_VCC_5V；U13 30V 5A 自恢复保险丝给排针 5V。",
+      "headers": "H3/H4/H5 10pin 排针输出 EXT_+3V3_OUT/EXT_+5V0_OUT/GND；注释标注各支路电流上限和走线宽度（2A/3A/5A 等）。",
+      "note": "USB 5V 防倒灌采用非理想二极管形式：核心板可对底板供电，底板不可对核心板 5V 倒灌；电流检测 INA226 仅是监测，不用于限流；电源入口的过压/过流/防反接保护齐全。"
+    },
+    "page3_isolatedPower": {
+      "title": "ISOLATED POWER SUPPLY",
+      "isolated": "U15/U16 B0505S-1WR3 隔离 5V→5V；输入 C38/C40 4.7uF，输出 C39/C41 10uF；R18/R22 220Ω 1206 250mW 假负载，保证隔离电源最小 20mA；IPS1_VCC_5V/IPS1_GND 给 CAN/RS485；IPS2_VCC_5V/IPS2_GND 给继电器/外部步进驱动光耦。",
+      "bypass": "R17/R19/R21/R23 为 NC 0Ω，不隔离时可短接；JUMP1/JUMP2 选择隔离/非隔离；LED1+R20 2kΩ 电源灯放接口附近。",
+      "note": "不隔离时需改为 3.3V 供电并更换 3.3V 的 CAN/RS485 芯片；文档提醒不隔离时假负载电阻不贴；隔离侧地必须独立（IPS1_GND/IPS2_GND）。"
+    },
+    "page4_eth": {
+      "title": "ETH",
+      "phy": "U17 LAN8720A-CP-TR-ABC（RMII）；25MHz X1 配 C49/C50 20pF；R24 10kΩ 复位上拉；R25 12kΩ RBIAS；中断/复位/REF_CLK 等引出。",
+      "power": "VDDIO/VDD2A/VDD1A 由 ONBOARD_+3V3 经 L3 220Ω@100MHz 到 ETH_VDD；C42-C45 100nF、C46 10uF；VDDCR 用 C47 100nF+C48 10uF；每个电源脚就近去耦。",
+      "rj45": "HR911105A 集成网络变压器/ESD；RJ45 差分对 C51-C54 10pF、C55 100nF；中心抽头接 ETH_VDD；L4 220Ω@100MHz 从 SH1/SH2 到 GND；TX/RX 端 R26-R29 49.9Ω，R30/R31 10kΩ，LED 串 510Ω。",
+      "note": "RMII 引脚：PA1 REF_CLK、PA2 MDIO、PA7 CRS_DV、PB11 TX_EN、PB12 TXD0、PB13 TXD1、PC1 MDC、PC4 RXD0、PC5 RXD1、PE12 NRST；要适配 LAN8742A 需额外增加 MODE0/1/2 上拉；差分对按 100Ω 阻抗、等长。"
+    },
+    "page5_canRs485": {
+      "title": "CAN-RS485",
+      "can": "CAN：U18 CA-IS3722CHS 双通道数字隔离器（MCU 3.3V 侧 / IPS1 5V 侧）；U19 TJA1042T/3/1J 收发器；VCC=IPS1_VCC_5V；CANH/CANL 加 D4 PESD2CAN；R37 0Ω 把 STB 接低；R38 120Ω 1% 终端经 JUMP3 可选；100nF 去耦。",
+      "rs485": "RS485：U20/U21 CA-IS3722CHS 隔离 TX/RX 与 RE/DE；U22 SP485EEN；R35 10kΩ 下拉 RE/DE，默认接收；A/B 加 D23 CDSOT23-SM712-ES；R40 120Ω 1% 终端经 JUMP4；C60-C64 100nF；R41/R42/R43 NC 0Ω 隔离旁路。",
+      "connector": "3.81mm 接线端子 CN1：CANH/CANL/RS485A/RS485B/GND；注意隔离侧地 IPS1_GND。",
+      "note": "CAN/RS485 强电侧均用隔离 5V；不走隔离时 R17-R19 等 0Ω 旁路；R34 0Ω/100nF 等为兼容预留。"
+    },
+    "page6_extSdioSpiUart": {
+      "title": "EXT-SDIO-SPI-2xUART-INDEP-UART",
+      "mux": "U24-U29 六路模拟开关（引脚 A/B1/B2/S/VCC/GND）把 SDIO/SPI/UART 引脚在核心板 TF 卡与外部 H6 之间切换；S=TF_OR_EXT_IO_SWITCH，S 低电平 B1 导通；每颗 100nF 去耦。",
+      "tf": "核心板 TF 卡使用 PC8-PC12、PD2，卡检测 PD3；上拉/去抖参考核心板；TF 插入时这五个引脚外部接口不可用。",
+      "external": "H6 10pin 外引 SDIO/SPI/UART；H7 4pin UART2 TX/RX；LED2+R44 2kΩ 红色指示灯提示 TF 卡状态（亮时下方接口不能用）。",
+      "note": "六路模拟开关尽量靠近核心板放置，避免干扰 TF 卡；注意 SDIO 和 SPI/UART 不能同时使用；外扩信号只有 TF 未插入时可用。"
+    },
+    "page7_spiDevice": {
+      "title": "SPI DEVICE",
+      "mux": "U31/U33/U34 三路模拟开关在 ES8388(I2S) 与 SPI 器件之间共享 PB10/PC3/PC2；每颗 100nF；SPI_OR_I2S_SWITCH 控制；I2S/SPI 不能同时用。",
+      "flash": "W25Q128JVSIQ（U30）：SPI_FLASH_CS 经 R46 10kΩ 上拉；C71 100nF；R45 0Ω；VCC/IO 3.3V。",
+      "imu": "ICM-42688-P（U32）：SPI_IMU_CS 经 R47 10kΩ 上拉；C73 100nF、C74 2.2uF、C76 10nF；R48 0Ω；中断/FSYNC 等引出；注明传感器坐标方向和 PCB 挖槽/丝印要求。",
+      "header": "H8 10pin 外扩 SPI：SPI_CLK/MOSI/MISO、EXT_SPI_CS0/1/2、+3V3/+5V/GND。",
+      "note": "SPI/I2S 复用 PB10/PC3/PC2；CS 上拉保证未选中时高电平；IMU 的 VDDIO 独立 3.3V；传感器布局考虑 PCB 变形，回字形/挖槽，丝印标坐标方向。"
+    },
+    "page8_audio": {
+      "title": "AUDIO",
+      "codec": "U35 ES8388：I2C 地址 0x10；DVDD/PVDD 用 10uF+100nF；HPVDD/AVDD 用 R49 10Ω + 100nF/10uF；DGND/AGND/HPGND 分离，AGND 经 R53 0Ω 单点接 GND；C94-C98 等 VMID/ADCVREF 去耦。",
+      "io": "I2S：ES8388_MCLK/SCLK/SD/WS/EXT_SD；I2C：SCL/SDA；耳机输出 LOUT1/ROUT1 经 47uF 耦合；LOUT2/ROUT2 经 1uF；3.5mm 耳机座 CN2 加 ESD D7/D8/D9。",
+      "mic": "MIC1 4013AM423：偏置 R50/R51 2kΩ、R52 680Ω、C91 10uF/C92 100nF/C93 10nF/C90/C99 100nF；MIC 输入 ES8388_MIC_P/N；ESD D5/D6；耳机 MIC 另一支路 R54/R55 2kΩ/C100/C101/C102/C103 接 ES8388_HEADPHONE_MIC。",
+      "note": "音频模拟地 ES8388_AGND 单独走线，单点接 GND；AVDD/HPVDD 加 RC/磁珠；I2S 与 SPI 共用 PB10/PC2/PC3，用模拟开关切换。"
+    },
+    "page9_powerAmp": {
+      "title": "POWER AMP",
+      "amp": "U36/U38 HT6872（3.85W×1@4Ω，2.5-6.5V）；DCDC_OUT_VCC_5V 经 R56/R61 0Ω 供电；C104/C110 1uF；C105/C111 100nF；输入 R57/R58/R62/R63 12kΩ；CTRL R59/R64 0Ω；BYPASS C109/C115 1uF；ES8388_ROUT2/LOUT2 输入。",
+      "output": "OUT+/OUT- 经 L5-L8 120Ω@100MHz 共模/磁珠；C107/C108/C113/C114 100pF 到 AGND；D10-D13 LESD5D5.0CT1G ESD；输出接 U37/U39 MX1.25-2PWB；H9/H10 2.54mm 焊盘备用。",
+      "ground": "HT6872_AGND 经 R60 0Ω 单点接 GND。",
+      "note": "功放供电 5V，输出为 BTL 差分；磁珠和 100pF 靠近芯片/接口；ESD 靠近连接器；AGND 单点接地；MX1.25 座子背面留 2.54mm 焊盘。"
+    },
+    "page10_i2cDevices": {
+      "title": "I2C DEVICE",
+      "pullups": "I2C1_SCL/SDA 在 SKYSTAR_+3V3、ONBOARD_+3V3、EXT_+3V3_OUT 三处分别有 2.2k/2.2k/4.7k 上拉；文档说明多 I2C 器件导致电容大、上升沿慢，4.7k→2.2k；排针外接设备也可能有上拉，最终并联阻值会偏低，按规范选择。",
+      "translators": "U77/U78 PCA9517ADP 双向 I2C 电平转换/缓冲（VCCA=SKYSTAR_+3V3，VCCB=ONBOARD_+3V3）；100nF；EN 上拉；R172/R173/R174/R175 0Ω 隔离；R182/R183 100Ω。",
+      "devices": "U40 AT24C02 EEPROM（I2C 0x50，WP/A0-A2 10k 配置，C116 100nF）；U41 SD3078 RTC（0x32，F32K/INT；C117 100nF、C118 10uF、C119 100nF；B1 RTC 电池 DNP，与核心板电池共用注意只装一处）；U42 INA226（0x40，15mΩ 分流，最大 24V/36V，C120-C122 100nF/10uF，R75/R76 2kΩ，LED3 超限指示）；U43 AHT20（0x38，C123 100nF、C124 10uF）。",
+      "headers": "H11/H12/H21 外引 I2C/触摸；R176/R177 75Ω 串阻。",
+      "note": "I2C 地址：0x50、0x32、0x40、0x38；多器件并联容性负载大，需要缓冲/电平转换；RTC 电池与核心板电池不要同时装。"
+    },
+    "page11_i2cGpio": {
+      "title": "I2C GPIO EXP",
+      "expander": "U44 PCA9555PW（0x20，5V 容忍 IO）；VDD 经 R81 0Ω 接 ONBOARD_+3V3；C125 1uF+C126 100nF；INT 经 R82 10kΩ 上拉，JUMP8 可选；A0/A1/A2 接地。",
+      "io": "IO0_0..IO0_7 用于功能选择（DIP/模拟开关控制）；IO1_0..IO1_7 经 R83-R90 2kΩ 接 LED4-LED11 到 ONBOARD_+3V3（低电平点亮/注意方向），并引到 H13；IO 可 5V 容忍。",
+      "note": "IO1 的 LED 为低有效时注意 2k 限流；H13 外引 IO1；文档建议与 WS2812 灯组合考虑。"
+    },
+    "page12_stepper": {
+      "title": "INT_STEP_MOTOR_DRIVE",
+      "driver": "U47 TMC2209-LA-T（步进驱动）；VCC_IO=ONBOARD_+3V3 经 R96 0Ω；C140 100nF；VS=DC_IN_8-24V；2×330uF/50V 电解（U45/U46）+ 10uF×2 + 100nF×2 + 1uF + 100nF；R91 1.1Ω；C137 22nF 电荷泵；V5OUT C141 2.2uF；C142 100nF。",
+      "current": "电流检测 R94/R95 100mΩ 1% 1W；VREF 由 R98/R101/R103 分压（默认约 1.3V，可调 10k）；公式 I=(VREF/2.5)*1.92A；R99/R102/R100 等 0Ω/10k 配置；SW3 设 MS1/MS2/SPREAD；R100-R102 10kΩ 下拉；UART JUMP9/JUMP10；C133-C136 470pF 50V ESD 预留。",
+      "io": "STEP/DIR/ENN 经 U48-U50 模拟开关在核心板/外部之间切换；每颗 100nF；CN3 步进电机接口；LED12+R97 2kΩ；TP15/TP17-TP21。",
+      "note": "实际限流 2A，按 4A 设计走线/散热；TMC2209 热焊盘；VREF 默认/可调范围；UART 只用杜邦线；UART 与模拟开关有复用；470pF ESD 不贴也可。"
+    },
+    "page13_extStepper": {
+      "title": "EXT_STEP_MOTOR_CONNECTOR",
+      "opto": "STEP：R104 330Ω→U51 TLP2362 光耦（高速，2.7-5.5V）；ENN：R105 470Ω→U52 EL357N；DIR：R106 470Ω→U53 EL357N；输出侧接 IPS2_VCC_5V/IPS2_GND；C145 100nF。",
+      "connector": "CN4 6pin 共阳接法：PUL+/PUL-/ENA+/ENA-/DIR+/DIR-；H14 4pin 直通信号；TP22-TP25。",
+      "note": "光耦隔离输出最高只能 5V，不能直接驱动外部大功率步进驱动器；不经过光耦的 EXT_STEP_MOTOR 信号不能直接接外部驱动器；共阳接法注意电源电压。"
+    },
+    "page14_dcMotor": {
+      "title": "DC_MOTOR_DRIVE",
+      "driver": "U54/U55 AT8236；VM=DC_IN_8-24V；C146/C148 100nF + C147/C149 47uF；ISEN 经 R110/R114 150mΩ 到 GND；VREF 经 R109/R113 0Ω，R107/R108/R111/R112 10kΩ；C150/C151 100nF。",
+      "analog": "U56/U57 模拟开关：PB14_TIM12_CH1/PB15_TIM12_CH2 与 SERVO_PWM1/2 二选一给 DC_MOTOR2；S= SERVO-PWM_OR_MOTOR2-PWM_SWITCH；C150/C151 100nF。",
+      "io": "直流电机1：PE5/PE6 TIM9_CH1/2；直流电机2：PB14/PB15 TIM12_CH1/2；CN5 接线端子；PWM 20kHz。",
+      "note": "实际限流 2A，按 4A 设计走线；大电流走线加宽；电机端加 47uF/100nF；VREF 0Ω；AT8236 的 ISEN 150mΩ 设限；注意散热。"
+    },
+    "page15_encoder": {
+      "title": "ENCODER",
+      "connectors": "CN6/CN7 4pin 编码器接口；C152/C153 100nF；D14-D16/D19/D20 LESD5D5.0CT1G ESD；H15/H16/H17 排针；EC11 与电机2编码器经 U58/U59 模拟开关二选一，100nF C154/C155。",
+      "io": "步进电机编码器 A/B/Z：PE9/PE11/PE10（TIM1_CH1/2、EXTI10）；直流电机1 编码器：PB4/PC7（TIM3_CH1/2）；直流电机2：PD12/PD13（TIM4_CH1/2）；全部 5V 容忍。",
+      "note": "三路步进编码器/四路直流编码器均 5V 容忍；H16/H17 为 5pin 接口；模拟开关用于 EC11 与电机编码器互斥；连接器加 ESD。"
+    },
+    "page16_ws2812": {
+      "title": "WS2812",
+      "data": "PA3 TIM5_CH4→RGB_DATA_OUT；U61 模拟开关选择板载/外部 RGB；U60/U62 SN74LVC1T45 电平转换（VCCA=ONBOARD_+3V3，VCCB=RGB_VCC_5V），R115/R185 10kΩ DIR 上拉；C156-C160 100nF；R116 0Ω 把 DCDC_OUT_VCC_5V 变 RGB_VCC_5V。",
+      "matrix": "LED13-LED15 WS2812B-B/T 链式级联，VDD=RGB_VCC_5V，VSS=GND；H? 外部数据接口 EXT_RGB_DATA_OUT 只出数据不出供电；LED13-15 为 8x8 像素矩阵+外部灯带。",
+      "note": "WS2812 需要 5V 逻辑，必须用 SN74LVC1T45 做 3.3→5V；每个芯片 100nF 去耦；WS2812 外围不需要额外电容；外部灯条只输出数据不供电；方向/坐标按丝印。"
+    },
+    "page17_beepAdcServoDs18b20": {
+      "title": "BEEP ADC SERVO DS18B20",
+      "buzzer": "有源/无源蜂鸣器二选一：Q3/Q4 SI2302 低侧开关，R118/R119 510Ω 栅极串阻，R120/R121 10kΩ 下拉，D21/D22 SOD-323 续流；C161/C162 100nF、C163/C164 10uF；有源蜂鸣器 4-8V/3kHz；无源 2.7-5V/2.7kHz；PA6 TIM13_CH1 PWM；U67 模拟开关。",
+      "adc": "RK09K1130A5R 10kΩ 电位器：ONBOARD_+3V3→RK→AGND；滑动端经 R122 100Ω→ADC_POT，C167 100nF，D23 ESD；H18 外接 ADC 经 R124/R125 100Ω，C168/C169 100nF，D24/D25 ESD；最高 3.3V，超压会损坏芯片；ADC 模拟地 AGND。",
+      "servo": "U70 DS18B20/DHT11：ONBOARD_+3V3、ONE_WIRE_DATA、GND；R130 10kΩ 上拉，C172 100nF；H19 6pin 舵机：Q5/Q6 SS8050 驱动，R126/R127 10kΩ、R128/R129 1kΩ，EXT_+5V0_OUT 供电；SERVO_PWM1/2。",
+      "note": "ADC 输入 RC 和 ESD 尽量靠近 MCU 引脚；电位器/外接最大 3.3V；舵机用 5V 外部电源和低侧三极管驱动，1k 基极串阻、10k 下拉；DS18B20 单总线 10k 上拉。"
+    },
+    "page18_hx711": {
+      "title": "HX711",
+      "level": "U71/U73 SN74LVC1T45 两路单向电平转换：PD_SCK 3.3V→5V，DOUT 5V→3.3V；VCCA=ONBOARD_+3V3、VCCB=DCDC_OUT_VCC_5V；C173/C174/C179/C180 100nF；DIR 固定电平。",
+      "bridge": "U72 HX711 24bit；VSUP 由 DCDC_OUT_VCC_5V 经 R131 0Ω；C175 10uF/C176 100nF；Q7 S8550 + R132/R135/R136 产生 AVDD（VBG 1.25V，AVDD=(1.25×(20k+8.2k))/8.2k≈4.2988V）；C177 100nF、C178 10uF、C181 100nF；R137/R139 1kΩ、C182 100nF 差模滤波；RATE 10kΩ 下拉；R138 0Ω 接 HX711_GND；CN8/H20 称重接口。",
+      "note": "当前电阻配置下 AVDD 约 4.3V，不支持 3.3V 供电，想用 3.3V 需改 VFB 分压；HX711 数字输入无内部上下拉，RATE 不能悬空、PD_SCK 必须推挽；称重信号和 AGND 分开，单点接 GND；两路电平转换确保 3.3V MCU 安全。"
+    },
+    "page20_functionSelection": {
+      "title": "FUNCTION SELECTION",
+      "switch": "SW7 8 位拨码开关 + PCA9555 的 IO0_0..IO0_7；R154-R161 1kΩ 从 +3V3 到开关/IO，R162-R169 10kΩ 到 GND；功能对：IO0_0=DIS PA OR EN PA、IO0_1=ADC OR HX711、IO0_2=SPI OR I2S、IO0_3=ACTIVE-BUZZER OR PASSIVE-BUZZER、IO0_4=SERVO-PWM OR MOTOR2-PWM、IO0_5=EC11 OR MOTOR2-ENCODER、IO0_6=ONBOARD-RGB OR EXT-RGB、IO0_7=INT OR EXT_STEP_MOTOR。",
+      "note": "1k 串联保护 PCA9555，分压后高电平约 3.3×(10k/(10k+1k))≈3V，满足 TTL 高电平；拨码开关可手动覆盖软件配置；IO0 同时做模拟开关控制，软件配置后仍可通过拨码强改；注意电阻功耗和 IO 电流。"
+    },
+    "page19_misc": {
+      "title": "LED KEY EC11 RELAY LCD",
+      "lcd": "LCD 背光：PB8 TIM10_CH1→LCD_BLK_PWM；JMP13 2pin 跳线；LED16+R142 2kΩ 从 ONBOARD_+3V3；FPC1 18pin 0.5mm，C185/C187 1uF；LCD 数据引脚 PA5/PB5/PE14/PD14/PE1/PE7/PE13/PD10/PE2/PA0/PE8/PC13；注意异面反向 FPC 和方向。",
+      "ec11": "EC11 SW4：A/B 经 R140/R141 10kΩ 上拉到 +3V3；D26/D27 ESD；R143 1kΩ 到 KEY3；R144 10kΩ 到 GND；100nF；EC11 与电机2编码器共用。",
+      "relay": "继电器：U75 EL357N 光耦驱动 Q8 SI2302；IPS2_VCC_5V 侧；D29 SOD-323 续流；C183 100uF、C184/C186 100nF、C185 1uF；RLY1；NO/COM/NC 3.81mm 端子；R146/R147/R148/R149 配置；注意高压安规/爬电/开槽；教学板强调 36V 以下安全电压。",
+      "keys": "KEY1/2/3：+3V3→开关→节点；RK 10kΩ 下拉、100nF、1kΩ 串阻；D30/D31 等 ESD；按下高电平。",
+      "note": "继电器触点可接高压但必须按安规；PCB 注意爬电距离/开槽；LCD FPC 方向/异面接线；背光与 LED16 共用 PB8；EC11 与电机编码器二选一。"
+    }
+  },
+  "minimumSystemRules": [
+    "核心板最小系统：LQFP100 MCU + 8MHz 4脚晶振(20pF) + 32.768kHz 2脚晶振(12pF) + NRST 10k/100nF + BOOT/DFU/唤醒按键 + 用户 LED（PB2/BOOT1，2kΩ+10k下拉）+ 10uF+6×100nF 去耦 + 2x5 调试口 + 双 80pin 排针。",
+    "多芯片兼容时先确定 R5/R6/R7/C8/C9 选贴表；STM32F407 需要 C8/C9 2.2uF VCAP 电容，其他大多不贴；AT32F435/437 全部不贴；按表改 BOM 而不是改原理图。",
+    "USB Type-C 输入：CC 5.1k×2、D+ 1.5k（按 MCU 选贴）、22Ω 串阻×2、ESD 阵列、500mA 保险丝、防倒灌；Type-C VBUS 与排针 5V 输入要防止互相倒灌。",
+    "VBAT：D1 BAV70（+3V3/EXT_BAT OR）+ R3 0Ω（有电池时去掉）+ 100nF；不用电池时确保 VBAT 有电。",
+    "时钟：8MHz 使用 4 脚晶振外壳接地，32.768k 使用 2 脚低 CL 晶振；负载电容按 CL 计算，参考值 20pF/12pF 不可盲改。",
+    "模拟/数字地：AGND 与 GND 单点 0Ω 连接；VDDA 经磁珠/0Ω 滤波并单独去耦。",
+    "底板架构：电源入口用 TVS+自恢复保险丝+开关，Buck 到 5V；3.3V/5V 多路 LDO+限流开关；核心板 3.3V 单独限流（U2/R2 747mA），避免外设短路拖死核心板。",
+    "USB 5V 防倒灌：用负载开关/理想二极管方向控制，核心板可给底板供电，底板不能倒灌核心板 5V；输入/输出电容按 10uF+100nF。",
+    "隔离电源：B0505S-1WR3 输入 4.7uF/输出 10uF，加 220Ω 假负载保证最小 20mA；隔离侧地独立；CAN/RS485/外部步进用隔离 5V；不隔离时用 0Ω 旁路并改 3.3V 器件。",
+    "通信/接口：CAN/RS485 用隔离收发器+120Ω 终端跳线+ESD+100nF；I2C 多器件用 PCA9517 缓冲/电平转换，按总线电容选上拉；以太网用 25MHz+20pF、49.9Ω 端接、10pF/ESD、220Ω@100MHz 磁珠、RJ45 集成变压器。",
+    "外设模块按功率/隔离/电平需求组合：电平转换(SN74LVC1T45/PCA9517)、ESD、串联电阻、上下拉、限流/续流、模拟开关复用、电流采样、0Ω 隔离。",
+    "每个功能模块都要有自己的电源/地/去耦（100nF 就近），模块间通过网络名互连；功能选择/IO 扩展采用 I2C GPIO + 1k 串联保护 + 10k 下拉 + 拨码开关。"
+  ],
+  "caveats": [
+    "核心板是 LQFP100 多芯片兼容设计，不是 F103C8T6 专用；直接照画必须按 BOM 表和芯片型号选贴 R5/R6/R7/C8/C9，不能把所有兼容件都贴上。",
+    "核心板 R13 1.5kΩ 的 USB D+ 上拉按 MCU 选贴；STM32F1 需要，某些 F4/GD32 可能不需要，需看参考注释/MCU 数据手册。",
+    "核心板 VBAT 默认经 R3 接 +3V3，外部电池时去掉 R3，电池经 D1 BAV70 接入；不要把电池和 R3 同时装导致倒灌。",
+    "核心板 TF/SPI FLASH 通过 0Ω 排阻可选接入；不贴 0Ω 排阻时信号被隔离，不要误以为电路坏。",
+    "核心板参考门极的复位/唤醒/DFU 按键均为 4 脚轻触开关；DFU/WKUP 通过 10k 串联+10k 下拉+100nF；按下接 +3V3，电平为高。",
+    "底板的 CAN/RS485/外部步进需要 IPS1/IPS2 隔离 5V；不隔离时必须改 3.3V 器件并短接相应 0Ω，不可直接带 5V 器件跑 3.3V。",
+    "底板 I2C 总线上多处上拉会并联；外接模块也有上拉时可能过强，需要整体计算；I2C 多器件用 PCA9517 缓冲/电平转换。",
+    "底板 RTC 电池与核心板电池座不要同时装；两个电池位置共用/冲突时会漏电或异常。",
+    "底板继电器可接高压，但必须按安规设计爬电/开槽；教学板说明默认强调 36V 以下安全电压。",
+    "底板 HX711 当前 AVDD 约 4.3V，不支持直接 3.3V 供电；改 3.3V 必须改 VFB 分压，且 PD_SCK 需要推挽、RATE 不能悬空。",
+    "底板 ADC 外接最大 3.3V；ADC 的 100Ω/100nF 和 ESD 应尽量靠近 MCU 引脚；电位器和外接 ADC 共用分压。",
+    "底板 WS2812 需要 5V 数据，3.3V MCU 必须用电平转换；外部灯带只出数据不对外供电，注意电源容量。",
+    "底板功能选择用 1kΩ 串阻 + 10kΩ 下拉 + 8 位拨码开关；1k 保护了 PCA9555，但软件/拨码会互相影响；不要取消 1k 直接强拉。",
+    "底板多个模块通过模拟开关复用引脚（SDIO/SPI/UART、SPI/I2S、ADC/HX711、舵机/电机、EC11/编码器、板载/外置 RGB 等），同一时间只能使用一个功能；原理图/丝印要标清互斥关系。",
+    "参考板大量使用 0Ω 隔离、NC 及 DNP 选贴；照画前先确认默认装配和 BOM，否则可能把隔离/预留电路当成必装。",
+    "核心板/底板的分区框和标题风格（红色/绿色）与前面 STM32 最小系统模板不同；套用时按当前项目统一，不要混用框色标题。"
+  ],
+  "verification": [
+    "核心板：USB Type-C CC1/CC2 5.1k、D+ 1.5k、22Ω、ESD D2、F1 500mA；LDO U3 10uF 输入/输出；VBAT D1/R3；每路 VDD/VDDA 100nF；VCAP 电容按 BOM 表。",
+    "核心板：8MHz X1 4 脚外壳接地、C1/C2 20pF；32.768k X2、C3/C4 12pF；NRST/BOOT0/BOOT1 按键电平；TF/Flash 0Ω 排阻和上拉。",
+    "核心板：P1/P2 80pin 与底板 H1/H2 一一对应；2x5 调试口 SWDIO/SWCLK/SWO/NRST、UART1、3V3/5V/GND。",
+    "底板：电源入口 TVS/保险丝/开关；5V Buck 输出/反馈；3.3V LDO 与限流开关；核心板 3.3V 独立限流；USB 5V 防倒灌。",
+    "底板：隔离电源 B0505S 输入/输出电容、假负载 220Ω、隔离地；不隔离时的 0Ω 和器件电压。",
+    "底板：CAN/RS485 终端 120Ω、ESD、隔离地、RE/DE 10k 下拉；以太网 25MHz/20pF、49.9Ω、磁珠、RJ45。",
+    "底板：I2C 各器件地址、上拉和 PCA9517；TF/SPI 0Ω 排阻和上拉；音频/功放 AGND 单点；电机/编码器/ADC/HX711/WS2812 的供电、电平和限流。",
+    "底板：功能选择拨码开关 1k/10k 分压；模拟开关互斥关系；0Ω/NC/DNP 装配表；高压继电器安规。",
+    "核查每个模块的 100nF 就近去耦、串联保护、ESD、上下拉和 0Ω 隔离；不要有悬空的电源脚或未命名网络。"
+  ]
+}

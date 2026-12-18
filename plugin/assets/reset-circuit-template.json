@@ -1,0 +1,55 @@
+{
+  "name": "复位电路模板（按图一竖向流程）",
+  "version": "1.0",
+  "referenceImage": "reset-template.png",
+  "referenceImageNote": "用户图一：3V3 → R7 4.7K → 节点 PD7 → KEY4 → GND；C7 100NF 在右侧跨接节点与 GND；上下两个结点，节点上只放一个网络标号。",
+  "style": [
+    "电源符号在顶部，GND 符号在底部，中间是一条竖直链路。",
+    "上拉电阻竖放，位号/值放在电阻右侧；电容竖放在右侧，位号/值放在电容右侧。",
+    "电阻下端、按键上端、电容上端交汇在同一个节点；按键下端、电容下端、GND 交汇在同一个节点；两个节点都要有结点。",
+    "节点只放一个网络标号（图一是 PD7），不要给按键每个脚分别挂标号。",
+    "按键位号竖排放在按键右侧（图一是 KEY4）。"
+  ],
+  "targetReference": {
+    "net": "PD7",
+    "resistor": "R7 4.7K",
+    "switch": "KEY4（2 脚按键符号）",
+    "capacitor": "C7 100NF",
+    "topology": "3V3 -> R7 -> PD7 -> KEY4 -> GND；C7 跨接 PD7 与 GND"
+  },
+  "adaptedImplementation": {
+    "project": "STM32F103C8T6_MinSys_v2",
+    "reason": "按用户选择：只改布局，保留 R1 10kΩ / C11 100nF / S1 B3F-4055 / NRST。",
+    "net": "NRST",
+    "resistor": { "ref": "R1", "value": "10kΩ", "x": 780, "y": 640, "rot": 270, "pin1": [780, 660], "pin2": [780, 620], "pin1Net": "3V3", "pin2Net": "NRST" },
+    "switch": { "ref": "S1", "value": "B3F-4055", "x": 780, "y": 585, "rot": 90, "topPins": { "2": [760, 615], "4": [800, 615] }, "bottomPins": { "1": [760, 555], "3": [800, 555] }, "topNet": "NRST", "bottomNet": "GND" },
+    "capacitor": { "ref": "C11", "value": "100nF", "x": 850, "y": 585, "rot": 90, "pin2Top": [850, 605], "pin1Bottom": [850, 565], "topNet": "NRST", "bottomNet": "GND" },
+    "flags": { "3V3": [780, 670, 0], "GND": [780, 550, 0] },
+    "wiring": {
+      "topBar": "760,615 -> 800,615；R1 pin2 780,620 向下接到 780,615；上节点向右 800,615 -> 850,615，再 850,615 -> 850,605 接 C11 pin2",
+      "bottomBar": "760,555 -> 800,555；GND 符号经 780,555 -> 780,550 挂在底节点；底节点向右 800,555 -> 850,555，再 850,555 -> 850,565 接 C11 pin1",
+      "netLabel": "NRST @820,615（单标号，横放在顶部支路上方）"
+    },
+    "designatorAttributes": {
+      "R1": "Designator @800,648; 10kΩ @800,633",
+      "C11": "Designator @865,592; 100nF @865,578",
+      "S1": "Designator 旋转 90° @819,585；值 B3F-4055 隐藏"
+    },
+    "zone": { "rect": [744.4, 694.5, 170, 205], "title": ["复位按键", 769.5, 492] }
+  },
+  "fourPinSwitchAdaptation": [
+    "S1 B3F-4055 是 4 脚按键，图一的 KEY4 是 2 脚；保留 S1 时不能直接画成图一的 2 脚。",
+    "把 S1 旋转 90°：顶部两脚 2/4 同属按键一侧（接 NRST），底部两脚 1/3 同属另一侧（接 GND）。",
+    "顶部用横线把 2/4 并在一起接到节点，底部用横线把 1/3 并在一起接到 GND；上下各会出现两个引脚结点，这是 4 脚器件的正常结果。",
+    "不要只接其中两个脚，否则会改变原网表（S1.1/S1.3 原本在 GND，S1.2/S1.4 原本在 NRST）。"
+  ],
+  "designatorConflictCheck": [
+    "图一的 C7 100NF/PD7/KEY4/R7 只是参考模板；套用到别的工程先检查位号/网络冲突。",
+    "本工程 C7 已经是晶振 10pF、复位网络是 NRST，所以不要直接把图一的 C7/PD7 抄进来；保留本工程的 C11/R1/S1/NRST。"
+  ],
+  "acceptance": {
+    "NRST": "C11.2 R1.2 S1.2 S1.4 U1.7",
+    "3V3": "R1.1 以及其它 3V3 负载",
+    "GND": "C11.1 S1.1 S1.3 以及其它 GND 负载"
+  }
+}

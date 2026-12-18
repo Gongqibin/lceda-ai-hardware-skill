@@ -1,0 +1,64 @@
+{
+  "name": "晶振电路模板（按图二竖向结构）",
+  "version": "1.0",
+  "referenceImage": "crystal-template.png",
+  "referenceImageNote": "用户图二：竖直晶振 X3，左侧上下两颗水平电容 C35/C32（20pF），左侧一条竖向 GND 母线并在中间挂旋转的 GND 符号；上下节点各有结点，节点右侧各一个网络标号 OSC_32_IN/OSC_32_OUT；晶振值 32.768k Hz。",
+  "structure": [
+    "晶振竖放：pin1/pin2 在上下，分别对应两个信号节点。",
+    "两颗电容水平放在晶振左侧，分别位于上节点和下节点的高度；电容右引脚接晶振节点，左引脚接左侧竖向 GND 母线。",
+    "左侧 GND 母线只在上下两个电容左引脚之间，中间用短横线接一个朝左的 GND 符号（rotation 270），母线中点打结点。",
+    "上下两个信号节点分别向右拉一小段水平线，在末端放网络标号；每个节点只放一个标号，电容不再单独挂 GND 标号。",
+    "上电容的位号/值放上方，下电容的位号/值放下方；晶振位号放右侧，值放右侧或下方；节点结点自然生成。"
+  ],
+  "targetReference": {
+    "crystal": "X3 32.768k Hz",
+    "caps": "C35 20pF（上）、C32 20pF（下）",
+    "nets": "OSC_32_IN（上节点）、OSC_32_OUT（下节点）",
+    "gnd": "左侧竖向母线 + 旋转 GND 符号"
+  },
+  "adaptedImplementation": {
+    "project": "STM32F103C8T6_MinSys_v2",
+    "scope": "两个晶振都按图二风格改；保留现有位号/值/网络。",
+    "y1": {
+      "crystal": { "ref": "Y1", "value": "8MHz", "x": 500, "y": 638, "rot": 90, "top": [500, 658], "bottom": [500, 618], "topNet": "OSC_IN", "bottomNet": "OSC_OUT" },
+      "topCap": { "ref": "C5", "value": "20pF", "x": 480, "y": 658, "rot": 180, "rightPin": [500, 658], "leftPin": [460, 658] },
+      "bottomCap": { "ref": "C6", "value": "20pF", "x": 480, "y": 618, "rot": 0, "rightPin": [500, 618], "leftPin": [460, 618] },
+      "gndBus": { "x": 460, "yMin": 618, "yMax": 658, "midY": 638 },
+      "gndFlag": [445, 638, 270],
+      "labels": { "OSC_IN": [525, 658], "OSC_OUT": [525, 618] }
+    },
+    "y2": {
+      "crystal": { "ref": "Y2", "value": "32.768kHz", "x": 660, "y": 638, "rot": 90, "top": [660, 658], "bottom": [660, 618], "topNet": "PC14", "bottomNet": "PC15" },
+      "topCap": { "ref": "C8", "value": "10pF", "x": 645, "y": 658, "rot": 180, "rightPin": [660, 658], "leftPin": [630, 658] },
+      "bottomCap": { "ref": "C7", "value": "10pF", "x": 645, "y": 618, "rot": 0, "rightPin": [660, 618], "leftPin": [630, 618] },
+      "gndBus": { "x": 630, "yMin": 618, "yMax": 658, "midY": 638 },
+      "gndFlag": [615, 638, 270],
+      "labels": { "PC14": [685, 658], "PC15": [685, 618] }
+    },
+    "wiring": [
+      "每个晶振：GND 母线分成上下两段（如 460,618→460,638、460,638→460,658），中点再用短横线接 GND 符号（如 460,638→445,638）。",
+      "上节点向右拉线 500,658→525,658（Y2 为 660,658→685,658），下节点同理；末端用 createNetLabel 放标号。",
+      "C5/C8 旋转 180°、C6/C7 旋转 0°，保证 GND 引脚在左、信号引脚在右；改旋转后必须重读引脚坐标。",
+      "GND 符号 Name 默认隐藏；用 updateAttribute({key:'Name', valueVisible:true, x:flagX-30, y:flagY, rotation:90}) 显示竖排 GND 文字（本工程 x=415/585，y=638）。"
+    ],
+    "attributePositions": {
+      "C5": "Designator @480,684; 20pF @480,670",
+      "C6": "Designator @480,604; 20pF @480,590",
+      "C8": "Designator @645,684; 10pF @645,670",
+      "C7": "Designator @645,604; 10pF @645,590",
+      "Y1": "Designator @520,646; 8MHz @520,631",
+      "Y2": "Designator @680,646; 32.768kHz @680,631"
+    }
+  },
+  "designatorConflictCheck": [
+    "图二的 C35/C32/X3/OSC_32_IN/OSC_32_OUT 只是参考；本工程已有 Y1/Y2、C5~C8、PC14/PC15 和 OSC_IN/OSC_OUT，保留现用位号/网络。",
+    "图二电容是 20pF；本工程 Y1 为 20pF、Y2 为 10pF，按现有值保留，不硬改 LSE 负载电容。"
+  ],
+  "acceptance": {
+    "OSC_IN": "C5.1 U1.5 Y1.1",
+    "OSC_OUT": "C6.2 U1.6 Y1.2",
+    "PC14": "C8.1 U1.3 Y2.2",
+    "PC15": "C7.2 U1.4 Y2.1",
+    "GND": "C5.2 C6.1 C7.1 C8.2 以及其它 GND 负载"
+  }
+}

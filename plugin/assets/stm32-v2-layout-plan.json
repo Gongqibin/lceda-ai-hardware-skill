@@ -1,0 +1,384 @@
+﻿{
+    "meta":  {
+                 "name":  "STM32F103C8T6_MinSys_v2 布局方案（按 N32G430 模板）",
+                 "page":  "A4 1179x836 @ 10mil/unit, y-up",
+                 "note":  "按用户六条硬规则更新：文字不重叠、模块化命名、去耦电容图二模板、3.3V 图一模板、复位图一竖向模板、晶振图二竖向模板。"
+             },
+    "zones":  [
+                  {
+                      "id":  "power",
+                      "title":  "3.3V 电压转换",
+                      "rect":  {
+                                   "x":  404.4,
+                                   "y":  694.5,
+                                   "w":  510,
+                                   "h":  125
+                               }
+                  },
+                  {
+                      "id":  "crystal",
+                      "title":  "晶振电路",
+                      "rect":  {
+                                   "x":  404.4,
+                                   "y":  549.5,
+                                   "w":  340,
+                                   "h":  145
+                               }
+                  },
+                  {
+                      "id":  "reset",
+                      "title":  "复位按键",
+                      "rect":  {
+                                   "x":  744.4,
+                                   "y":  489.5,
+                                   "w":  170,
+                                   "h":  205
+                               }
+                  },
+                  {
+                      "id":  "swd",
+                      "title":  "MCU烧录接口",
+                      "rect":  {
+                                   "x":  914.4,
+                                   "y":  354.5,
+                                   "w":  250,
+                                   "h":  195
+                               }
+                  },
+                  {
+                      "id":  "mcu",
+                      "title":  "STM32F103C8T6 芯片",
+                      "rect":  {
+                                   "x":  35,
+                                   "y":  25,
+                                   "w":  365,
+                                   "h":  770
+                               }
+                  }
+              ],
+    "titles":  [
+                   {
+                       "text":  "3.3V 电压转换",
+                       "x":  700,
+                       "y":  693.3
+                   },
+                   {
+                       "text":  "晶振电路",
+                       "x":  524.5,
+                       "y":  553.3
+                   },
+                   {
+                       "text":  "复位按键",
+                       "x":  769.5,
+                       "y":  492
+                   },
+                   {
+                       "text":  "MCU烧录接口",
+                       "x":  969.5,
+                       "y":  363.3
+                   },
+                   {
+                       "text":  "STM32F103C8T6 芯片",
+                       "x":  60,
+                       "y":  38.3
+                   }
+               ],
+    "components":  [
+                       {
+                           "ref":  "U1",
+                           "zone":  "mcu",
+                           "x":  210,
+                           "y":  620,
+                           "rot":  0
+                       },
+                       {
+                           "ref":  "C1",
+                           "zone":  "mcu",
+                           "x":  110,
+                           "y":  200,
+                           "rot":  270
+                       },
+                       {
+                           "ref":  "C2",
+                           "zone":  "mcu",
+                           "x":  190,
+                           "y":  200,
+                           "rot":  270
+                       },
+                       {
+                           "ref":  "C3",
+                           "zone":  "mcu",
+                           "x":  270,
+                           "y":  200,
+                           "rot":  270
+                       },
+                       {
+                           "ref":  "C4",
+                           "zone":  "mcu",
+                           "x":  350,
+                           "y":  200,
+                           "rot":  270
+                       },
+                       {
+                           "ref":  "R2",
+                           "zone":  "mcu",
+                           "x":  150,
+                           "y":  330,
+                           "rot":  0
+                       },
+                       {
+                           "ref":  "R3",
+                           "zone":  "mcu",
+                           "x":  280,
+                           "y":  330,
+                           "rot":  0
+                       },
+                       {
+                           "ref":  "Y1",
+                           "zone":  "crystal",
+                           "x":  500,
+                           "y":  638,
+                           "rot":  90
+                       },
+                       {
+                           "ref":  "C5",
+                           "zone":  "crystal",
+                           "x":  480,
+                           "y":  658,
+                           "rot":  180
+                       },
+                       {
+                           "ref":  "C6",
+                           "zone":  "crystal",
+                           "x":  480,
+                           "y":  618,
+                           "rot":  0
+                       },
+                       {
+                           "ref":  "Y2",
+                           "zone":  "crystal",
+                           "x":  660,
+                           "y":  638,
+                           "rot":  90
+                       },
+                       {
+                           "ref":  "C7",
+                           "zone":  "crystal",
+                           "x":  645,
+                           "y":  618,
+                           "rot":  0
+                       },
+                       {
+                           "ref":  "C8",
+                           "zone":  "crystal",
+                           "x":  645,
+                           "y":  658,
+                           "rot":  180
+                       },
+                       {
+                           "ref":  "U2",
+                           "zone":  "power",
+                           "x":  660,
+                           "y":  780,
+                           "rot":  0
+                       },
+                       {
+                           "ref":  "C9",
+                           "zone":  "power",
+                           "x":  810,
+                           "y":  755,
+                           "rot":  270
+                       },
+                       {
+                           "ref":  "C10",
+                           "zone":  "power",
+                           "x":  770,
+                           "y":  755,
+                           "rot":  270
+                       },
+                       {
+                           "ref":  "J2",
+                           "zone":  "power",
+                           "x":  460,
+                           "y":  760,
+                           "rot":  0
+                       },
+                       {
+                           "ref":  "S1",
+                           "zone":  "reset",
+                           "x":  780,
+                           "y":  585,
+                           "rot":  90
+                       },
+                       {
+                           "ref":  "R1",
+                           "zone":  "reset",
+                           "x":  780,
+                           "y":  640,
+                           "rot":  270
+                       },
+                       {
+                           "ref":  "C11",
+                           "zone":  "reset",
+                           "x":  850,
+                           "y":  585,
+                           "rot":  90
+                       },
+                       {
+                           "ref":  "J1",
+                           "zone":  "swd",
+                           "x":  1060,
+                           "y":  450,
+                           "rot":  0
+                       },
+                       {
+                           "ref":  "C12",
+                           "zone":  "power",
+                           "x":  565,
+                           "y":  755,
+                           "rot":  270
+                       },
+                       {
+                           "ref":  "C13",
+                           "zone":  "power",
+                           "x":  525,
+                           "y":  755,
+                           "rot":  270
+                       }
+                   ],
+    "verify":  {
+                   "nets":  {
+                                "3V3":  "C1.1 C10.1 C2.1 C3.1 C4.1 C9.1 J1.1 R1.1 U1.1 U1.24 U1.36 U1.48 U1.9 U2.2 U2.4",
+                                "5V":  "C12.1 C13.1 J2.1 U2.3",
+                                "BOOT0":  "R2.1 U1.44",
+                                "BOOT1":  "R3.2 U1.20",
+                                "GND":  "C1.2 C10.2 C11.1 C12.2 C13.2 C2.2 C3.2 C4.2 C5.2 C6.1 C7.1 C8.2 C9.2 J1.4 J2.2 R2.2 R3.1 S1.1 S1.3 U1.23 U1.35 U1.47 U1.8 U2.1",
+                                "NRST":  "C11.2 R1.2 S1.2 S1.4 U1.7",
+                                "OSC_IN":  "C5.1 U1.5 Y1.1",
+                                "OSC_OUT":  "C6.2 U1.6 Y1.2",
+                                "PC14":  "C8.1 U1.3 Y2.2",
+                                "PC15":  "C7.2 U1.4 Y2.1",
+                                "SWCLK":  "J1.3 U1.37",
+                                "SWDIO":  "J1.2 U1.34"
+                            }
+               },
+    "decouplingBank":  {
+                           "template":  "图二：并联去耦电容母线模板",
+                           "caps":  [
+                                        "C1",
+                                        "C2",
+                                        "C3",
+                                        "C4"
+                                    ],
+                           "capY":  200,
+                           "railTopY":  250,
+                           "railBottomY":  150,
+                           "railXMin":  110,
+                           "railXMax":  350,
+                           "junctionXs":  [
+                                              190,
+                                              215,
+                                              270
+                                          ],
+                           "powerFlag":  {
+                                             "type":  "Power",
+                                             "net":  "3V3",
+                                             "x":  215,
+                                             "y":  280
+                                         },
+                           "groundFlag":  {
+                                              "type":  "Ground",
+                                              "net":  "GND",
+                                              "x":  215,
+                                              "y":  120
+                                          },
+                           "notes":  "电容旋转270°（pin1=3V3在上、pin2=GND在下）；每颗右侧显示位号和100nF；母线只连最外侧电容，不悬空；内部结点x=190/270，电源/地引出点x=215。"
+                       },
+    "powerCircuit":  {
+                         "template":  "图一：3.3V 电压转换电路模板",
+                         "input":  [
+                                       "C13 100nF @525,755",
+                                       "C12 10uF @565,755"
+                                   ],
+                         "output":  [
+                                        "C10 10uF @770,755",
+                                        "C9 100nF @810,755"
+                                    ],
+                         "u2":  "AMS1117-3.3 @660,780; pin1 GND label, pin2 VOUT loop, pin3 VIN, pin4 VOUT",
+                         "rails":  {
+                                       "inputY":  775,
+                                       "inputXmin":  500,
+                                       "inputXmax":  600,
+                                       "outputY":  785,
+                                       "outputXmin":  710,
+                                       "outputXmax":  860,
+                                       "groundY":  730,
+                                       "groundXmin":  525,
+                                       "groundXmax":  810
+                                   },
+                         "flags":  {
+                                       "fiveV":  [
+                                                     500,
+                                                     775,
+                                                     90
+                                                 ],
+                                       "threeV3":  [
+                                                       860,
+                                                       785,
+                                                       270
+                                                   ],
+                                       "gnd":  [
+                                                   670,
+                                                   727,
+                                                   0
+                                               ]
+                                   },
+                         "voutLoop":  "600,780 -\u003e 545,780 -\u003e 545,813 -\u003e 790,813 -\u003e 790,785",
+                         "title":  [
+                                       700,
+                                       693.3,
+                                       "3.3V 电压转换"
+                                   ],
+                         "notes":  "输入100nF+10uF、输出10uF+100nF；母线与结点；pin2/pin4 VOUT绕顶相连；pin1 GND标号；标题右下；输入母线 y=775 与输入电容上脚齐平（不让短竖线突出母线上方）。"
+                     },
+    "resetCircuit":  {
+                         "templateImage":  "reset-template.png",
+                         "title":  "复位按键@769.5,492",
+                         "chainX":  780,
+                         "resistor":  "R1 10k ohm vertical @780,640 rot270 (pin1 3V3 top 780,660; pin2 NRST bottom 780,620)",
+                         "switch":  "S1 B3F-4055 rot90 @780,585 (pin2/pin4 NRST top 760/800,615; pin1/pin3 GND bottom 760/800,555)",
+                         "capacitor":  "C11 100nF vertical @850,585 rot90 (pin2 NRST top 850,605; pin1 GND bottom 850,565)",
+                         "flags":  {
+                                       "threeV3":  [
+                                                       780,
+                                                       670,
+                                                       0
+                                                   ],
+                                       "gnd":  [
+                                                   780,
+                                                   550,
+                                                   0
+                                               ]
+                                   },
+                         "nodeBars":  {
+                                          "topY":  615,
+                                          "bottomY":  555,
+                                          "xMin":  760,
+                                          "xMax":  800,
+                                          "capX":  850,
+                                          "capTopY":  605,
+                                          "capBottomY":  565
+                                      },
+                         "netLabel":  "NRST @820,615 (single label on top branch)",
+                         "notes":  "按图一竖向流程：3V3→R1→节点→S1→GND，C11 在右侧跨接；只保留节点 NRST 标号，不逐脚挂标号。4 脚按键旋转 90° 后顶排 2/4 并为 NRST、底排 1/3 并为 GND；使用 R1 10kΩ/C11 100nF/S1 而非图一的 R7/KEY4/C7/PD7。"
+                     },
+    "crystalCircuit":  {
+                           "templateImage":  "crystal-template.png",
+                           "style":  "竖直晶振 + 左侧上下两颗水平电容 + 左侧竖向 GND 母线 + 中间旋转 GND 符号 + 节点各一个右侧标号",
+                           "y1":  "Y1 8MHz @500,638 rot90; C5 20pF @480,658 rot180; C6 20pF @480,618 rot0; GND bus x=460 y618..658; flag @445,638 rot270; label OSC_IN @525,658, OSC_OUT @525,618",
+                           "y2":  "Y2 32.768kHz @660,638 rot90; C8 10pF @645,658 rot180; C7 10pF @645,618 rot0; GND bus x=630 y618..658; flag @615,638 rot270; label PC14 @685,658, PC15 @685,618",
+                           "labelMethod":  "sch_PrimitiveAttribute.createNetLabel at right-end of short node stubs; returns undefined but creates label",
+                           "notes":  "按图二模板改两个晶振；保留 Y1/Y2、C5~C8、8MHz/32.768kHz、20pF/10pF、OSC_IN/OSC_OUT/PC14/PC15。图二参考 X3/C35/C32、32.768k Hz、20pF、OSC_32_IN/OUT 不直接照抄。",
+                           "gndText":  "GND flags Name visible: updateAttribute key=Name valueVisible=true x=flagX-30 y=flagY rotation=90 (x=415/585,y=638)"
+                       }
+}

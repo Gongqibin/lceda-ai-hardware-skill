@@ -1,0 +1,98 @@
+{
+  "name": "更多参考板优点提炼与补充规则",
+  "version": "1.0",
+  "note": "补充到现有 F103 / 天空星 模板与 component-selection-guide.json；所有值以器件手册和实际电路为准。",
+  "sources": {
+    "mspm0g3507": { "title": "立创·地猛星 MSPM0G3507 开发板", "pdf": "reference/mspm0g3507.pdf", "pages": 2, "pagesDir": "pages/mspm0g3507/" },
+    "hengshanD133EBS": { "title": "立创·衡山派 D133EBS 开发板", "pdf": "reference/hengshan-d133ebs.pdf", "pages": 8, "pagesDir": "pages/hengshan-d133ebs/" },
+    "esp32s3r8n8": { "title": "立创·ESP32S3R8N8 开发板", "pdf": "reference/esp32s3r8n8.pdf", "pages": 1, "pagesDir": "pages/esp32s3r8n8/" },
+    "f103": { "title": "立创·地阔星 STM32F103C8T6 开发板", "note": "与已收录的 F103 参考板相同，不重复建模板；原有 F103 模块规则继续适用。" }
+  },
+  "mspm0g3507": {
+    "moduleSummary": ["TYPE-C 16pin", "CH340E 串口调试与下载", "DEBUG 2x4 调试口", "40MHz + 32.768k 时钟", "ROSC 高精度电阻", "开漏 IO 上拉网络", "SPI FLASH", "LDO 5V→3.3V", "复位", "用户 LED", "功能/BSL 按键", "主控 MSPM0G3507", "扩展排针 H3/H5"],
+    "strengths": [
+      "用 CH340E 做 USB-UART 串口调试/下载桥，MCU 不需要原生 USB 也能下载和调试；CH340E 只需 100nF 去耦，USB 侧直接接 D+/D-。",
+      "2x4 调试排针同时引出 SWD（PA20/SWCLK、PA19/SWDIO）和 UART/BSL（PA10/PA11）+ 5V/3.3V/GND，一根排线兼顾调试和串口下载。",
+      "ROSC 引脚用 100kΩ、0.1% 精密电阻到 GND，注释明确“精度很重要”；对需要精确内部振荡器/时钟校准的 MCU 很关键。",
+      "开漏 IO 上拉网络：PA0/PA1 先串 270Ω，再用 4.7kΩ 上拉到 3V3；另留 0Ω 到 3V3、NC 到 +5V 的选项，可切换上拉电源；原理图明确标成“开漏式 IO 的上拉电阻”。",
+      "复位采用 4.7kΩ 上拉 + 10nF 到 GND + 按键；注释/器件值与常见 10k+100nF 不同，说明复位 RC 要按 MCU 手册选，不能盲抄。",
+      "40MHz 晶振 15pF、32.768kHz 晶振 12pF；4 脚晶振/2 脚 RTC 晶振按 CL 计算。",
+      "Type-C 16pin 的 CC1/CC2 各 5.1kΩ 到 GND；VBUS 供 +5V；LDO CJ1117B-3.3 输入/输出各 10uF+100nF；电源灯用 2kΩ。",
+      "SPI FLASH 用 W25Q32，CS 4.7kΩ 上拉、100nF 去耦；主控内部 VCORE 用 470nF + 1uF + 100nF 去耦。",
+      "BSL/功能按键：PA18 经 47Ω 到按键，按键到 3V3；按键用于进入 bootloader/功能选择（按参考图功能）。",
+      "用户 LED 用 15kΩ 限流，适合低电流指示灯；小信号/低功耗 LED 可参考这种取值思路，但亮度会低。"
+    ],
+    "newParts": ["CH340E", "MSPM0G3507", "CJ1117B-3.3", "100kΩ 0.1% (ROSC)", "4.7kΩ/10nF (reset)", "270Ω + 4.7kΩ + 0Ω/NC (open-drain pull-up)", "15kΩ (LED)", "W25Q32", "40MHz 15pF crystal", "32.768kHz 12pF crystal", "2x4 debug header"]
+  },
+  "hengshanD133EBS": {
+    "moduleSummary": ["01-CPU（CPU core、核心/IO/PSRAM 电源、RTC、晶振、调试串口、启动/复位）", "02-USB/POWER（5-18V 转 5V、3.3V、1.1V、USB）", "03-LVDS（LVDS 屏 + 屏偏压/背光）", "04-RGB（RGB565 + 背光 + RTP/CTP + 可选 JTAG）", "05-FLASH/TF-CARD（NOR/NAND + TF）", "06-WIFI（SDC0 + RF 匹配）", "07-DVP CAMERA（OV2640/OV5640 + 2.8V LDO）", "08-GPIO-40（40pin 扩展 + 15pin 接口 + 安装孔）"],
+    "strengths": [
+      "多电源域拆分：5-18V 输入先用 SY8113BADC Buck 到 5V（0.6*(1+453k/61k)=5.05V），再从 5V 用 SY8089AAC 分别 Buck 出 3.3V（约 3.38V）和 1.1V 内核；每路独立电感 2.2uH/10uH、10uF/1uF/100nF 和 1% 反馈电阻，避免内核/IO/外设互相干扰。",
+      "CPU 的 VCC-IO 3.3V、VCC_1V1 内核、PSRAM 1.8V 分开去耦：VCC-IO 每脚 100nF，核心 10uF + 多颗 100nF，PSRAM/LDO18/LDO25 独立 1uF/100nF；CPU 底部 GND 焊盘要求多打过孔加强散热。",
+      "24MHz 高速晶振 18pF、32.768kHz RTC 晶振 12pF；RTC 有 VCOIN 电池供电；复位使用内部上拉，外部可 NC；强制升级按键默认 PA0 下降沿检测；调试 UART0 用 1kΩ + BSN20 做接口隔离/保护。",
+      "显示屏供电做成独立的 LCD POWER 模块：+9.6V AVDD、+18V VGH、-6V VGL、3.3V VCOM；用 RY3730 升压 + 二极管电荷泵产生正负压，R1/R2 分压可改输出电压；图纸列出各电源名称/最大电压/电流表，并注明按屏需求改分压。",
+      "LVDS 40pin 接口的 5 组差分对按 100Ω 差分阻抗、等长处理，并标注差分对可互换；RGB565 40pin 接口标明 R/G/B 可整组互换；FPC 方向/上接或下接要按屏确认。",
+      "背光采用独立升压 RY3730，LED+/− 9V，电流由 R41/R42/R43 配置；PWM 可调亮度或只控制亮灭；7 寸/4.3 寸屏的电流/电压注释写在原理图上。",
+      "NOR/NAND 共用封装：CS、WP、HOLD 全部 10kΩ 上拉，100nF 去耦；QSPI 的 D3-D0/CMD/CLK 要求 50mil 内等长；TF 卡信号加 ESD（D11-D16）和 100nF，卡检测 10kΩ 上拉。",
+      "WiFi 模块通过 SDC0 连接，50Ω 阻抗匹配；同时兼容 RTL8189FTV 与 AP6212 系列，用 0Ω/NC 做 BOM 选贴；射频前端 2.2uH/12pF、天线 U.FL 接口和模块地/屏蔽要按 RF 布局。",
+      "摄像头用 XC6206P282MR LDO 产生 AVDD_2V8，1uF 输入/输出；I2C 2kΩ 上拉；DVP 24pin FPC；图纸标注 OV2640/OV5640 的 AVDD/DVDD/DOVDD 范围，按模块核对（不同模组内部是否已带 LDO 要确认）。",
+      "机内可选 JTAG（0Ω/NC）与触摸共用引脚；若不使用 JTAG 可把 R39/R40 去掉，使用 JTAG 时要关闭 CTP 并拔掉触摸排线，这种“0Ω 选项 + 互斥说明”值得借鉴。",
+      "40pin 扩展排针（2x20）把电源 +5V/+3.3V/GND、GPIO、I2C、SPI、UART、PWM 引出；另有 15pin 接口带 +12V/5V/3.3V、JTAG、UART、VCOIN、RESET、PA0；4 个安装孔接 GND。",
+      "原理图上直接标注布局约束（差分 100Ω、长度 50mil 内、RF 50Ω、CPU 底部过孔、FPC 上接/下接、模块兼容/NC），这种“把 PCB 约束写在原理图”的做法很好。"
+    ],
+    "newParts": ["SY8113BADC", "SY8089AAC", "XC6206P282MR", "RY3730", "D133EBS", "RTL8189FTV", "AP6212 系列", "OV2640/OV5640", "24MHz 18pF crystal", "32.768kHz 12pF crystal", "2.2uH/10uH power inductors", "2.2uH RF inductor", "10kΩ/0Ω/NC BOM options", "0.5mm FPC 40/24/6pin", "100Ω differential layout"]
+  },
+  "esp32s3r8n8": {
+    "moduleSummary": ["ESP32-S3(R8) 主控", "Type-C 供电/下载", "USB Hub CH334F", "CH340K USB-UART", "自动下载电路", "40MHz 主晶振与 12MHz UART 晶振", "电源 LDO", "外部 PSRAM/SPI FLASH 兼容", "BOOT/RESET 按键", "LED", "扩展排针"],
+    "strengths": [
+      "ESP32-S3 原生 USB 与 CH340K UART 桥通过 CH334F USB Hub 共享一个 Type-C 口：既能给 ESP32-S3 原生 USB 用，也能用 CH340K 串口下载/日志，一个 Type-C 解决两种调试方式。",
+      "CH340K 的 DTR/RTS 通过 Q1/Q2 三极管、4.7kΩ 电阻接到 GPIO0/CHIP_PU，构成自动下载电路；同时保留 BOOT/RESET 按键，手动也能进下载。",
+      "ESP32-S3 主晶振 40MHz，C33/C33 10pF；CH340K 单独 12MHz 晶振（C1/C2 10pF）；UART 侧 100nF 去耦，时钟器件靠近芯片。",
+      "电源 U6 ME6217C33M5G（3.3V/500mA）：+5V 输入 C51 10uF + C52 100nF，输出 C53 1uF + C54 100nF；PWR 指示灯 4.7kΩ 限流（可按亮度改）。",
+      "ESP32-S3 电源脚就近 C19 1uF + C20/C21/C22/C23 100nF；射频/内核电源去耦明确分开。",
+      "外部 PSRAM U4 与 SPI FLASH U5 都留了封装，按 ESP32-S3R8 内部 PSRAM/外部器件 BOM 选贴；原理图标注 R8 型号内部 PSRAM 使用/外部 PSRAM 兼容，避免贴错。",
+      "Type-C 16pin 的 CC1/CC2 各 5.1kΩ 到 GND；USB D+/D- 走 90Ω 差分；USB Hub 和 CH340K 各自 100nF/10uF 去耦。",
+      "BOOT/RESET 按键：4.7kΩ 上拉 + 1uF 电容；复位/下载网络短、按键靠近模块；GPIO48 用 15kΩ 限流做低电流 LED/状态灯。",
+      "两个 2x10 排针把 GPIO、电源、CHIP_PU 等引出；ESP32-S3 的 strapping 脚（GPIO0 等）在按键/下载电路中占用的，不要在外设中重复占用。"
+    ],
+    "newParts": ["ESP32-S3R8N8", "CH334F", "CH340K", "ME6217C33M5G", "40MHz 10pF crystal", "12MHz 10pF crystal", "4.7kΩ + 1uF (BOOT/RESET)", "4.7kΩ DTR/RTS auto-download", "15kΩ LED", "ESP-PSRAM64H", "BY25Q64ASSIG(T)"]
+  },
+  "supplements": {
+    "newSelectionParts": [
+      "USB-UART 桥：CH340E（SOP-8/ESSOP）、CH340K；C 侧 100nF，USB D+/D- 直接；MCU UART 侧按电平直连/串阻。",
+      "USB Hub：CH334F（4 口）等；用于一个 Type-C 同时接原生 USB 和 USB-UART。",
+      "LDO：CJ1117B-3.3（SOT-223）、ME6217C33M5G（500mA SOT-23-5）；按压差/电流/输出电容选；参考外围 10uF+100nF 输入、1uF/10uF+100nF 输出。",
+      "Buck：SY8113BADC（5-18V→5V）、SY8089AAC（5V→3.3V/1.1V，2.2uH）；反馈电阻 1%，按 Vout 公式计算，核对电感饱和电流和输出电容。",
+      "显示偏压：RY3730 升压 + 二极管电荷泵；按屏规格配置 R1/R2 得 AVDD/VGH/VGL；背光电流由 Rset 配置，PWM 调光。",
+      "摄像头 LDO：XC6206P282MR（2.8V）；按 OV2640/OV5640 的 AVDD/DVDD/DOVDD 要求核对，模组内部自带 LDO 时不要重复供电。",
+      "RF 匹配：2.2uH、12pF/22Ω、U.FL/天线；50Ω 走线、模块 BOM 选贴（RTL8189FTV / AP6212 等）。",
+      "MCU：MSPM0G3507（48pin）、D133EBS、ESP32-S3R8N8；各自核对电源域/VCORE/PSRAM/strapping/RSOC/ROSC 等特殊引脚。",
+      "精密电阻：ROSC 100kΩ 0.1%；电流采样/反馈/终端 1%；普通上下拉 5%。",
+      "特殊情况：4.7kΩ+10nF 复位（MSPM0）、4.7kΩ+1uF 复位/BOOT（ESP32-S3）、10kΩ+100nF 复位（F103/天空星）；不能混用，按 MCU 数据手册。",
+      "特殊上拉：开漏 IO 用 270Ω 串阻 + 4.7kΩ 上拉，另留 0Ω/NC 选择 3.3V/5V；I2C 2kΩ 上拉（摄像头/触摸/模块）按总线电容选。",
+      "RF/显示/摄像头：100Ω LVDS 差分、90Ω USB 差分、50Ω RF、22Ω 串阻、10pF/12pF/15pF/18pF C0G、0Ω/NC BOM 选项、10uF/100nF 本地去耦。"
+    ],
+    "newCombos": [
+      "USB-UART 调试：Type-C → ESD/保险丝 → CH340E/K → MCU UART/BSL；DTR/RTS 接自动下载三极管；复位/BOOT 按键保留。",
+      "ESP32-S3 下载：Type-C → CH334F USB Hub → CH340K UART + ESP32-S3 原生 USB；DTR/RTS 自动复位/BOOT；40MHz+12MHz 双晶振。",
+      "多电源域 MCU：5-18V → Buck 5V → Buck 3.3V + Buck 1.1V；每路独立 2.2uH/10uH、10uF+100nF、1% 反馈；核心/IO/PSRAM 各自去耦；CPU 底部 GND 多过孔。",
+      "显示板：LVDS 100Ω 差分/等长；RGB565 分组可换；屏偏压 +9.6V/+18V/-6V/3.3V 用升压/电荷泵 + 可调分压；背光恒流 + PWM；FPC 上接/下接、可选 JTAG 与触摸互斥。",
+      "摄像头：2.8V LDO、I2C 2kΩ 上拉、24pin FPC、AVDD/DVDD/DOVDD 核对；DVP 信号与 WiFi/以太网天线远离开。",
+      "NOR/NAND：同一 8pin 封装、CS/WP/HOLD 10kΩ 上拉、100nF、QSPI 50mil 等长；TF 卡 ESD + 100nF + 检测 10kΩ 上拉。",
+      "RF：模块 BOM 选贴 + 50Ω 匹配 + 2.2uH/12pF + 天线/屏蔽 + 地过孔。"
+    ],
+    "newPitfalls": [
+      "复位 RC 不能照抄：MSPM0 用 4.7kΩ+10nF，ESP32-S3 用 4.7kΩ+1uF，F103/天空星用 10kΩ+100nF；按 MCU 手册/内部 RC 选。",
+      "ROSC/晶振/时钟校准的精密电阻/电容（0.1%、C0G）不能省；ROSC 不用 5% 电阻。",
+      "开漏 IO 的上拉电源（3.3V/5V）用 0Ω/NC 选项，不能把 5V 上拉到不耐压的 IO；270Ω 串阻保护。",
+      "多电源域板：1.1V/1.8V/3.3V 每路独立 Buck/LDO、独立反馈/去耦；CPU 底部 GND 焊盘要就打过孔；不要把所有电源并成一路。",
+      "显示板：LVDS 100Ω 跨/差分对、等长；RGB 分组可换；屏偏压/RGB 背光电流按屏规格改电阻分压，不能盲抄 9.6V/18V/-6V。",
+      "屏 FPC 上接/下接、同向/反向、RTP/CTP/JTAG 复用要按结构/配置确认；可选 0Ω/NC 要写清默认装配。",
+      "NOR/NAND 共用封装：CS/WP/HOLD 必须上拉、长度匹配；TF 卡加 ESD；TF 插入占用引脚与外设复用要写清。",
+      "RF：50Ω 匹配、2.2uH/12pF、模块 BOM 选贴、天线/地铺铜；不要把 WiFi 模块的 0Ω/NC 选项全部照贴。",
+      "摄像头：OV2640/OV5640 的 AVDD/DVDD/DOVDD 不同；模组内部带 LDO 时不要重复供电；I2C 上拉按模块选。",
+      "ESP32-S3：原生 USB 与 CH340 通过 Hub 共享；DTR/RTS 自动下载与 BOOT/RESET 不能冲突；GPIO0/strapping 脚不能被外设占用。",
+      "外部 PSRAM/Flash 与内部 PSRAM 型号选贴；R8 内部 PSRAM 与外部器件 BOM 对照，避免重复贴/漏贴。"
+    ]
+  }
+}

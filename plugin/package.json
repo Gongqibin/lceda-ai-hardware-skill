@@ -1,0 +1,29 @@
+{
+  "name": "@local/lceda-schematic-layout",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "一创EDA原理图排版设计：画板/原理图前先输出元器件使用清单和封装清单供用户选择，确认后按参考模板重排嘉立创EDA专业版原理图、绘制模块框与标题、重建网络标号并校验网表不变。",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "assets",
+    "README.md"
+  ],
+  "icon": "./icon.svg",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

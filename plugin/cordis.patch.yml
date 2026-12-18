@@ -1,0 +1,4 @@
+- insert:
+    - id: lceda-schematic-layout
+      name: '@local/lceda-schematic-layout'
+      config: {}

@@ -1,0 +1,563 @@
+{
+  "name": "最小系统板/开发板常用元器件与选型指南",
+  "version": "1.0",
+  "basis": [
+    "STM32F103C8T6_MinSys_v2",
+    "F103 参考板（立创·地阔星 STM32F103C8T6 开发板）",
+    "天空星核心板（立创梁山派·天空星开发板，LQFP-100 多 MCU 兼容）",
+    "天空星·筑基学习板（20 页底板）",
+    "立创·地猛星 MSPM0G3507 开发板",
+    "立创·衡山派 D133EBS 开发板",
+    "立创·ESP32S3R8N8 开发板"
+  ],
+  "selectionPrinciples": [
+    "先定功能、电压、电流、速度/接口，再定封装、耐压、精度、温漂和功率余量；不要只按参考板的原位号/value 抄。",
+    "电容按耐压和介质选：去耦/滤波用 X7R/X5R，晶振/定时/高频用 C0G/NP0；耐压一般留 1.5~2 倍余量，电解电容留 1.5 倍以上并注意纹波/寿命。",
+    "电阻按功率和精度选：普通上拉/下拉用 5% 即可，电流检测、反馈/基准、终端电阻用 1%；功率电阻按 2 倍以上余量，电流采样用 1W/1206 或更大。",
+    "晶振负载电容按晶体 CL 计算：CL≈C1*C2/(C1+C2)+Cstray，Cstray 约 3~5pF；参考值不能代替晶体手册。",
+    "磁珠/电感按目标频段阻抗、额定电流、饱和电流、DCR 选；Buck 电感还要看饱和电流和温升。",
+    "连接器按间距、耐压/电流、插拔寿命、是否带锁扣/防呆、是否集成网络变压器/ESD 选。",
+    "保护器件按最大工作电压、钳位电压、通流、电容（高速线）选；TVS 的反向截止电压要高于最高输入电压，钳位电压要低于后级耐压。",
+    "0Ω/NC/DNP 是兼容/隔离/预留手段，画板时必须写清默认装配，不能把 0Ω 当成永远导通；BOM 与原理图要一致。",
+    "参考板的器件是示例，不是唯一答案；选型必须核对数据手册的推荐电容、最小/最大电流、封装热阻和引脚定义。"
+  ],
+  "passives": {
+    "capacitors": [
+      {
+        "value": "100nF",
+        "type": "MLCC X7R",
+        "package": "0402/0603",
+        "voltage": "16V/50V",
+        "use": "每个 VDD/VDDA 引脚就近去耦、模块就近去耦、按键去抖",
+        "examples": "C13-C18（天空星）、C18-C21（F103）、C25/C26（天空星按键）、C22（SWD）"
+      },
+      {
+        "value": "1uF",
+        "type": "MLCC X5R/X7R",
+        "package": "0402/0603/0805/1206",
+        "voltage": "10V/25V/50V",
+        "use": "局部储能、音频耦合/功放、LDO 输入/输出、复位/电源滤波",
+        "examples": "C104/C110（HT6872）、C109/C115、C185/C187（LCD）"
+      },
+      {
+        "value": "2.2uF",
+        "type": "MLCC X5R/X7R",
+        "package": "0603/0805",
+        "voltage": "10V",
+        "use": "VCAP 内核电容、IMU 电源、局部储能",
+        "examples": "C8/C9（STM32F407 VCAP）、C74（ICM-42688）"
+      },
+      {
+        "value": "4.7uF",
+        "type": "MLCC X7R",
+        "package": "0603/0805",
+        "voltage": "16V/25V",
+        "use": "隔离 DC-DC 输入、局部储能",
+        "examples": "C38/C40（B0505S 输入）"
+      },
+      {
+        "value": "10uF",
+        "type": "MLCC X5R/X7R",
+        "package": "0805/1206/0603",
+        "voltage": "10V/25V",
+        "use": "LDO 输入/输出、MCU 储能、USB/模块电源、音频耦合",
+        "examples": "C12（天空星核心板）、C19/C20（核心板 LDO）、C46/C48（LAN8720A）"
+      },
+      {
+        "value": "47uF",
+        "type": "MLCC/电解",
+        "package": "1206/插件",
+        "voltage": "10V/50V",
+        "use": "耳机输出耦合、电机电源储能、音频",
+        "examples": "C86/C87（耳机）、C147/C149（AT8236）"
+      },
+      {
+        "value": "100uF/220uF/330uF",
+        "type": "电解/钽",
+        "package": "贴片电解/插件",
+        "voltage": "16V/35V/50V",
+        "use": "电源入口、Buck 输入/输出、步进电机、继电器/音频大电流储能",
+        "examples": "C9/C10 220uF/50V（主电源输入）、C11 330uF/35V（Buck）、C183 100uF（继电器）、330uF/50V（TMC2209）"
+      },
+      {
+        "value": "10pF/12pF/20pF",
+        "type": "C0G/NP0",
+        "package": "0402/0603",
+        "voltage": "50V",
+        "use": "晶振负载电容、高频滤波、音频/差分滤波",
+        "examples": "C1/C2 20pF（8MHz）、C3/C4 12pF（32.768k）、C27/C28 12pF、C33/C34 12pF"
+      },
+      {
+        "value": "100pF",
+        "type": "C0G/NP0",
+        "package": "0603",
+        "voltage": "50V",
+        "use": "功放输出高频吸收、音频/接口滤波",
+        "examples": "C107/C108/C113/C114（HT6872）"
+      },
+      {
+        "value": "1nF/100nF/1uF 等",
+        "type": "C0G/X7R",
+        "package": "按封装",
+        "voltage": "50V/100V",
+        "use": "接口滤波/隔离/吸收，按具体位置选",
+        "examples": "C55 100nF（RJ45 中心抽头）"
+      }
+    ],
+    "resistors": [
+      {
+        "value": "0Ω",
+        "package": "0402/0603",
+        "use": "隔离/跳线/兼容选贴/地连接；0Ω 不是保险丝，注意电流",
+        "examples": "R3（VBAT）、R5/R6/R7（MCU 兼容）、RN1-RN3（TF/SPI 隔离）"
+      },
+      {
+        "value": "5.1kΩ",
+        "package": "0402",
+        "use": "USB Type-C CC1/CC2 下拉到 GND（UFP/受电）",
+        "examples": "R9/R10（F103）、R10/R11（天空星核心板）"
+      },
+      {
+        "value": "1.5kΩ",
+        "package": "0402",
+        "use": "USB Full-Speed D+ 上拉到 3V3；按 MCU 是否需要选贴",
+        "examples": "R11（F103）、R13（天空星核心板，STM32F1 需要）"
+      },
+      {
+        "value": "22Ω",
+        "package": "0402",
+        "use": "USB 数据、SDIO CLK、SPI/通信时钟串联阻抗匹配",
+        "examples": "R9/R12（USB 数据）、R21（TF CLK）、R23（SPI）"
+      },
+      {
+        "value": "49.9Ω",
+        "package": "0402/0603 1%",
+        "use": "以太网 TX/RX 终端匹配",
+        "examples": "R26-R29（LAN8720A）"
+      },
+      {
+        "value": "10kΩ",
+        "package": "0402/0603",
+        "use": "复位/BOOT 上拉/下拉、I2C INT、按键下拉、CS/RATE 上拉/下拉、栅极下拉",
+        "examples": "R14（复位）、R16/R15（BOOT）、R24/R25（按键）、R46/R47（CS）"
+      },
+      {
+        "value": "4.7kΩ/2.2kΩ",
+        "package": "0402",
+        "use": "I2C 总线上拉；4.7k 默认，总线电容大/速度快时用 2.2k",
+        "examples": "F103 R66/R67、天空星 R178/R179/R180/R181"
+      },
+      {
+        "value": "1kΩ",
+        "package": "0402/0603",
+        "use": "LED 限流、三极管/MOS 基极/栅极串阻、光耦限流、偏置",
+        "examples": "R12/R13（LED）、R128/R129（舵机）、R2（核心板限流开关 Iset）"
+      },
+      {
+        "value": "2kΩ",
+        "package": "0402",
+        "use": "LED 限流（比 1k 更省电）、I2C/状态灯",
+        "examples": "R29（用户 LED）、R83-R90（LED4-11）"
+      },
+      {
+        "value": "510Ω",
+        "package": "0603",
+        "use": "蜂鸣器/MOS 栅极串联、限流",
+        "examples": "R118/R119（蜂鸣器）"
+      },
+      {
+        "value": "330Ω/470Ω",
+        "package": "0603",
+        "use": "光耦 LED 侧限流（TLP2362 330Ω、EL357N 470Ω）",
+        "examples": "R104、R105/R106"
+      },
+      {
+        "value": "47kΩ",
+        "package": "0402",
+        "use": "SDIO CMD/D0-D3 上拉、卡检测上拉",
+        "examples": "R15-R20（TF）"
+      },
+      {
+        "value": "12kΩ",
+        "package": "0402/0603",
+        "use": "音频输入、功放输入、偏置",
+        "examples": "R57/R58/R62/R63（HT6872）、R25（LAN8720A RBIAS 12k）"
+      },
+      {
+        "value": "100Ω/75Ω",
+        "package": "0402/0603",
+        "use": "ADC 输入串阻、I2C 外引串阻、信号隔离",
+        "examples": "R122/R124/R125（ADC）、R176/R177（I2C 75Ω）"
+      },
+      {
+        "value": "330Ω/1kΩ/3.4kΩ",
+        "package": "0603",
+        "use": "MT9700-N Iset 设定电流（1k≈747mA、3.4k≈2A，具体按芯片公式）",
+        "examples": "R2（核心板 747mA）、R13/R16（底板 2A）"
+      },
+      {
+        "value": "100mΩ/150mΩ",
+        "package": "1206 1% 1W",
+        "use": "电流检测/限流采样；走线 Kelvin 取样",
+        "examples": "R94/R95（TMC2209 100mΩ）、R110/R114（AT8236 150mΩ）"
+      },
+      {
+        "value": "120Ω 1%",
+        "package": "1206 250mW",
+        "use": "CAN/RS485 终端电阻（带跳线可选）",
+        "examples": "R38（CAN）、R40（RS485）"
+      },
+      {
+        "value": "20k/8.2k/1.1Ω/1kΩ 1%",
+        "package": "0603/1206",
+        "use": "HX711 AVDD 分压、TMC2209 VREF/采样、精密偏置",
+        "examples": "R135/R136、R91、R101/R103"
+      }
+    ],
+    "crystals": [
+      {
+        "type": "8MHz 4-pin SMD3225-4P",
+        "loadCaps": "20pF（天空星核心板）/12pF（F103 参考板）",
+        "notes": "4 脚晶振外壳脚接地；按晶体 CL 计算负载电容；C0G/NP0；高速时钟走线短、包地。"
+      },
+      {
+        "type": "32.768kHz 2-pin SMD3215-2P",
+        "loadCaps": "12pF（参考）",
+        "notes": "低速晶振按 CL 选，参考图注释提到要求负载电容≤7pF 的晶振；不要盲用 12pF。"
+      }
+    ],
+    "inductorsBeads": [
+      {
+        "type": "Buck 功率电感",
+        "example": "47uH 5A（XL4015E1）",
+        "selection": "饱和电流>输入峰值+纹波，DCR/温升满足，屏蔽式。"
+      },
+      {
+        "type": "磁珠",
+        "example": "220Ω@100MHz（以太网/电源隔离）、120Ω@100MHz（音频/WS2812/接口）",
+        "selection": "按目标频段阻抗、额定电流、DCR 选；电源线上注意压降。"
+      },
+      {
+        "type": "RJ45 网络变压器",
+        "example": "HR911105A（1CT:1CT、集成 LED/ESD/变压器）",
+        "selection": "百兆/千兆、是否集成变压器、中心抽头、LED、屏蔽壳。"
+      }
+    ]
+  },
+  "discreteProtection": [
+    {
+      "device": "USB ESD 阵列",
+      "examples": "D2（天空星核心板）、USBLC6-2SC6 类",
+      "selection": "按线数、工作电压、钳位电压、结电容（USB 高速低电容）选；靠近 Type-C。"
+    },
+    {
+      "device": "CAN/RS485 ESD",
+      "examples": "PESD2CAN（CAN）、CDSOT23-SM712-ES（RS485）",
+      "selection": "按差分线数、双向/单向、钳位电压；放在连接器附近。"
+    },
+    {
+      "device": "通用 3.3V ESD",
+      "examples": "PESD3V3L1BA-N、LESD5D5.0CT1G",
+      "selection": "按键/ADC/音频/编码器/外部接口；按信号电压和电容选。"
+    },
+    {
+      "device": "TVS/过压保护",
+      "examples": "SMCJ26A（26V 截止，38.6A 峰值，28.9V 击穿）",
+      "selection": "截止电压>最高输入，钳位电压<后级耐压；搭配自恢复保险丝/功率路径。"
+    },
+    {
+      "device": "自恢复保险丝",
+      "examples": "F1 500mA（USB）、U4 30V 5A、U13 30V 5A",
+      "selection": "额定电压>输入电压、保持电流>正常工作电流、动作电流/时间满足；注意温升和环境温度。"
+    },
+    {
+      "device": "二极管",
+      "examples": "BAV70（双二极管 OR）、SS1045（Buck 续流）、SOD-323 续流",
+      "selection": "反向耐压/通流/正向压降/恢复时间；续流二极管按电感电流和开关频率选。"
+    },
+    {
+      "device": "MOS/三极管",
+      "examples": "SI2302（蜂鸣器/继电器低侧）、SS8050（舵机）、P-MOS 过压切断",
+      "selection": "Vgs/Vds/Id/Rds(on)、驱动电压；栅极 10k 下拉 + 串阻；感性负载加续流。"
+    },
+    {
+      "device": "光耦",
+      "examples": "TLP2362（高速/step）、EL357N（EN/DIR/继电器）",
+      "selection": "CTR、速度、隔离电压、LED 驱动电流；串阻 330Ω/470Ω 按 IF 计算。"
+    },
+    {
+      "device": "LED",
+      "examples": "0603 红/绿/白、WS2812B-B/T",
+      "selection": "颜色/亮度/电流、限流电阻；WS2812 用 5V 逻辑电平。"
+    },
+    {
+      "device": "开关/按键",
+      "examples": "4 脚 6x6 轻触开关（复位/唤醒/DFU/用户键）、EC11 编码器、8 位拨码开关",
+      "selection": "按脚位/高度/手感/安装方式；去抖用 100nF+10k，唤醒/DFU 用 10k 串阻+下拉。"
+    }
+  ],
+  "connectors": [
+    {
+      "type": "USB Type-C 16-pin",
+      "examples": "USB1/USB2/U2",
+      "selection": "USB2.0 16pin、是否带壳/贴片/沉板、电流；CC/DP/DN 全引出。"
+    },
+    {
+      "type": "2.54mm 排针/排母",
+      "examples": "SWD 2x5、F103 扩展 1x20、天空星双 2x20、3 脚 BOOT 跳线",
+      "selection": "针数/间距/高度/是否带定位柱；大电流电源多针并联。"
+    },
+    {
+      "type": "3.81mm 接线端子",
+      "examples": "CAN/RS485/继电器/电源输入",
+      "selection": "按电流/电压/线径/锁扣/防呆；高压注意爬电距离。"
+    },
+    {
+      "type": "MX1.25 2P",
+      "examples": "功放输出",
+      "selection": "小电流音频/电机接口；配对接插件、极性防呆。"
+    },
+    {
+      "type": "FPC 0.5mm 18P",
+      "examples": "LCD",
+      "selection": "反向/同向、补强、接触面；按 FPC 规格和结构方向选。"
+    },
+    {
+      "type": "测试点/螺丝孔/编码器接口",
+      "examples": "TP1-TP31、1x4/5pin 编码器、GND 安装孔",
+      "selection": "测试点选 1mm 左右；安装孔接 GND；编码器接口按 A/B/Z 相数。"
+    }
+  ],
+  "ics": [
+    {
+      "function": "3.3V LDO",
+      "examples": "SCJA1117B-XXX-A（SOT-223？按封装）、AMS1117-3.3",
+      "selection": "输入/输出压差、最大电流、热耗散、推荐电容（AMS1117 常用 10uF 钽/电解；参考板有的用 1uF+100nF，要按具体 LDO 手册）；CE 接 VIN。"
+    },
+    {
+      "function": "5V Buck",
+      "examples": "XL4015E1（8-24V→5V，5A）",
+      "selection": "输入范围、输出电流、开关频率、电感/二极管/输出电容按 datasheet；反馈分压 1% 电阻；过压/软启动按需加。"
+    },
+    {
+      "function": "隔离 5V DC-DC",
+      "examples": "B0505S-1WR3（1W）",
+      "selection": "输入/输出电压、功率、隔离耐压、最小负载；输入 4.7uF/输出 10uF，加 220Ω 假负载保证 20mA。"
+    },
+    {
+      "function": "限流负载开关",
+      "examples": "MT9700-N（Rset 1k≈747mA；3.4k≈2A）",
+      "selection": "输入/输出电流、Rds(on)、使能、过流/反向保护；按 datasheet 公式选 Rset；注意散热。"
+    },
+    {
+      "function": "MCU",
+      "examples": "STM32F103C8T6（LQFP48）、LQFP-100 多 MCU 兼容（STM32F407/F103、GD32、AT32）",
+      "selection": "Flash/RAM/IO/外设；封装/引脚兼容；多 MCU 方案按 BOM 兼容表；供电/VCAP/晶振/BOOT 按型号。"
+    },
+    {
+      "function": "USB 接口/ESD",
+      "examples": "USB Type-C + ESD 阵列 + 22Ω + 5.1k CC + 1.5k D+（按 MCU）",
+      "selection": "Full-Speed 设备；USBLC6-2SC6 类 ESD；F1 自恢复保险丝。"
+    },
+    {
+      "function": "以太网 PHY",
+      "examples": "LAN8720A-CP-TR-ABC + HR911105A RJ45",
+      "selection": "RMII、25MHz 晶振、1.2V 内核/3.3V IO、49.9Ω 端接、网络变压器；LAN8742A 要 MODE 上拉。"
+    },
+    {
+      "function": "CAN/RS485",
+      "examples": "TJA1042T/3/1J、SP485EEN-L/TR、CA-IS3722CHS 隔离",
+      "selection": "速率、供电 5V、隔离等级、终端电阻、ESD；需要隔离时配 IPS1 5V。"
+    },
+    {
+      "function": "I2C 缓冲/电平转换",
+      "examples": "PCA9517ADP,118（双向）、SN74LVC1T45DBVR（单向）",
+      "selection": "电压域、方向/双向、速率、通道数、总线电容；I2C 用 2.2k~4.7k 上拉。"
+    },
+    {
+      "function": "I2C GPIO 扩展",
+      "examples": "PCA9555PW,118（IO 5V 容忍、INT）",
+      "selection": "IO 数量、地址脚、INT、驱动能力；1k 串阻保护；上电默认输入。"
+    },
+    {
+      "function": "音频",
+      "examples": "ES8388（codec）、HT6872（3.85W@4Ω 功放）",
+      "selection": "接口 I2S/I2C、供电 3.3V/5V、输出功率/负载、是否要 AGND 分开；耦合电容和磁珠/吸收。"
+    },
+    {
+      "function": "步进/直流电机",
+      "examples": "TMC2209-LA-T（步进）、AT8236（直流）",
+      "selection": "电压/电流、细分/接口、电流采样、散热；光耦隔离外部步进 TLP2362/EL357N。"
+    },
+    {
+      "function": "存储/RTC/传感器",
+      "examples": "W25Q128JVSIQ、AT24C02C-SSHM-T、SD3078、AHT20-F、INA226AIDGSR、HX711、DS18B20/DHT11、ICM-42688-P、WS2812B-B/T",
+      "selection": "接口/I2C 地址/供电/精度/量程/封装；注意 I2C 地址冲突和总线电容。"
+    },
+    {
+      "function": "模拟开关",
+      "examples": "六路/三路/二路模拟开关（VCC/S/GND/B1/B2/A 引脚）",
+      "selection": "Ron、通道数、供电范围、漏电、带宽；复用 SDIO/SPI/I2S/UART/ADC/编码器等，注意互斥。"
+    }
+  ],
+  "packagesAndRatings": {
+    "0402": "高密度电阻/小电容/100nF；手工焊接较难，量产优先。",
+    "0603": "通用电阻/100nF/1uF/磁珠/LED/二极管；手工也可焊。",
+    "0805": "10uF/10uF 0805/1uF 0805、局部储能；比 0402 耐压/功率余量大。",
+    "1206/1210": "功率电阻/120Ω 终端/100mΩ 采样/1uF 50V/47uF/100uF；注意功率和温升。",
+    "电解": "330uF/50V、220uF/50V、100uF/35V 用于大容量/纹波；选耐压/纹波/寿命，注意极性。",
+    "SOT-23/SOT-223/SOIC/QFN/LQFP": "LDO/负载开关/ESD/光耦/驱动/MCU；按散热和引脚间距选。",
+    "连接器": "2.54mm 排针、3.81mm 端子、MX1.25、FPC 0.5mm；按电流/插拔/结构选。"
+  },
+  "commonCombos": [
+    "MCU 去耦：每个 VDD/VDDA 一颗 100nF（X7R，0402/0603）+ 10uF 总储能；靠近引脚，回流路径短。",
+    "复位：10kΩ 上拉 + 100nF 到 GND + 按键到 GND；NRST 单点命名。",
+    "BOOT：10kΩ 下拉/上拉 + 3 脚跳线；确保默认电平确定；BOOT1 常与 PB2 共脚，注意复用。",
+    "USB Full-Speed 设备：Type-C 16pin + CC 5.1k×2 + D+ 1.5k（按 MCU）+ 22Ω×2 + ESD + 500mA 自恢复保险丝 + 5V→3.3V LDO 10uF。",
+    "I2C：4.7k 上拉默认；总线长/电容大用 2.2k；多电压/多器件用 PCA9517；每个器件 100nF。",
+    "SPI：CS 10k 上拉、时钟 22Ω、100nF；SPI FLASH/IMU 可选 0Ω 隔离。",
+    "晶振：4 脚 8MHz（外壳接地）+ 2 脚 32.768k；C0G 负载电容 12pF/20pF（按 CL）；晶振近 MCU、短走线。",
+    "ADC：100Ω 串阻 + 100nF + ESD，输入不超过 3.3V；模拟地单点。",
+    "HX711：5V 供电，PNP+分压产生 AVDD≈4.3V；数字线用 1T45 电平转换；RATE 10k 下拉。",
+    "WS2812：3.3V→5V 电平转换（SN74LVC1T45）+ 5V 电源 + 100nF；5V 数据不可直接用 3.3V。",
+    "CAN/RS485：隔离 5V + 隔离器/收发器 + 120Ω 终端跳线 + ESD + 10k RE/DE 下拉。",
+    "电机：大容量 330uF/47uF + 100nF + 电流采样 + VREF/限流；感性负载续流；大电流走线/散热。",
+    "继电器：光耦/三极管/MOS 驱动 + 续流二极管 + 100uF/100nF + 端子；高压按安规留爬电距离。",
+    "电源入口：TVS + 自恢复保险丝 + 开关 + Bulk 电容；LDO/Buck 按输入输出电流和热设计；多路用限流开关。",
+    "隔离电源：B0505S-1WR3 + 4.7uF 输入/10uF 输出 + 220Ω 假负载；隔离地独立。"
+  ],
+  "referenceParts": {
+    "F103Board": [
+      "R9/R10 5.1kΩ CC",
+      "R11 1.5kΩ D+",
+      "C15 100nF/C23 1uF 输入",
+      "C16 100nF/C24 1uF 输出",
+      "R14 10kΩ 复位",
+      "C17 100nF",
+      "C18-C21 100nF",
+      "C22 100nF SWD",
+      "C27/C28 C33/C34 12pF 晶振",
+      "X3 8MHz 4pin",
+      "X5 32.768kHz",
+      "H1 4pin SWD",
+      "H2/H5 1x20 扩展",
+      "H3/H4 3pin BOOT"
+    ],
+    "SkyStarCore": [
+      "U2 Type-C",
+      "D2 ESD 阵列",
+      "R9/R12 22Ω",
+      "R10/R11 5.1kΩ",
+      "R13 1.5kΩ",
+      "F1 500mA",
+      "U3 SCJA1117B-XXX-A",
+      "C19/C20 10uF",
+      "C25 100nF",
+      "R24 10kΩ",
+      "SW1-SW3 4pin",
+      "C12 10uF + C13-C18 100nF",
+      "C8/C9 2.2uF",
+      "R5/R6/R7 0Ω 选贴",
+      "X1 8MHz 4pin",
+      "C1/C2 20pF",
+      "X2 32.768kHz",
+      "C3/C4 12pF",
+      "RN1-RN3 0Ω 排阻"
+    ],
+    "SkyStarLearning": [
+      "U1/U8/U9 SCJA1117B-XXX-A",
+      "U2/U10/U11/U12/U14 MT9700-N",
+      "U4 30V5A 自恢复保险丝",
+      "D3 SMCJ26A",
+      "U3 XL4015E1",
+      "L1 47uH 5A",
+      "D1 SS1045",
+      "B0505S-1WR3",
+      "R18/R22 220Ω 假负载",
+      "U17 LAN8720A + J1 HR911105A",
+      "U18-U21 CA-IS3722CHS",
+      "U19 TJA1042T",
+      "U22 SP485EEN",
+      "R38/R40 120Ω 1%",
+      "U77/U78 PCA9517ADP",
+      "U40 AT24C02",
+      "U41 SD3078",
+      "U42 INA226",
+      "U43 AHT20",
+      "U44 PCA9555",
+      "U47 TMC2209",
+      "U54/U55 AT8236",
+      "U35 ES8388",
+      "U36/U38 HT6872",
+      "U60/U62/U71/U73 SN74LVC1T45",
+      "U72 HX711"
+    ]
+  },
+  "pitfalls": [
+    "LDO 输出电容不能只看参考图 1uF：AMS1117 等需要较大输出电容/ESR 要求，按厂家手册。",
+    "8MHz/32.768k 晶振负载电容按 CL 计算；C0G/NP0；4 脚晶振外壳接地；低速晶振注意 CL/ESR；不要把 20pF/12pF 当万能值。",
+    "USB CC1/CC2 是 5.1kΩ 到 GND，不是串阻；D+ 1.5k 在某些 MCU 上由内部提供，按参考/数据手册选贴。",
+    "I2C 上拉多处并联会降低等效阻值；多器件/长总线要考虑总线电容、用 PCA9517/减小上拉；I2C 地址不能冲突。",
+    "FB/采样/终端/电流检测用 1% 电阻；功率和温升留余量；电流检测 Kelvin 走线。",
+    "TVS 反向截止 > 最高输入，钳位 < 后级最大耐压；自恢复保险丝保持电流/动作电流/耐压要匹配，别只看 500mA/5A 字样。",
+    "ESD 放在连接器附近；高速线（USB/Ethernet/CAN）选低电容 ESD；不要把普通 3.3V ESD 放高速差分线。",
+    "0Ω/NC/DNP 不是可有可无：TF/SPI FLASH 隔离、MCU 兼容、VBAT 电池选择都要按 BOM 装配表执行。",
+    "光耦 LED 串阻按 IF 和 CTR 算；继电器/电机感性负载必须续流；高压继电器/端子按安规爬电距离/开槽。",
+    "HX711 的 AVDD 不是 3.3V；WS2812 数据 5V；ADC 上限 3.3V；这些外设不能直接拿 3.3V IO 硬顶。",
+    "封装别乱缩：高功率/高耐压/大容量按 1206/1210/电解；0402 适合高密度小信号但手焊/耐压有限。",
+    "参考板的 1kΩ/10kΩ 分压/限流/上下拉是特定用途，不要所有场景都改成相同值；按键/BOOT/复位/RESET 的串阻和下拉要按图保留。"
+  ],
+  "verification": [
+    "每个电源引脚都有 100nF 就近去耦，总储能 10uF/47uF/220uF 按电流选择。",
+    "USB Type-C CC/D+/ESD/保险丝/LDO 选型与取值正确，输出电流/热满足。",
+    "晶振 CL/负载电容匹配，4 脚晶振外壳接地，走线短。",
+    "I2C 地址无冲突、上拉和电平转换选型合理，总线电容满足。",
+    "接口 ESD、串阻、上下拉、限流/续流按连接器/外部线缆场景选齐。",
+    "参考件的 NC/DNP/0Ω 和 BOM 选贴表与默认装配一致；多 MCU 兼容按表执行。",
+    "高压/大电流/电机/继电器部分的耐压、电流、功率、散热和安规距离满足。"
+  ],
+  "additionalBoards": {
+    "reference": "additional-boards/additional-boards-strengths.json",
+    "boards": [
+      "MSPM0G3507",
+      "衡山派 D133EBS",
+      "ESP32-S3R8N8"
+    ],
+    "newSelectionParts": [
+      "USB-UART 桥：CH340E（SOP-8/ESSOP）、CH340K；C 侧 100nF，USB D+/D- 直接；MCU UART 侧按电平直连/串阻。",
+      "USB Hub：CH334F（4 口）等；用于一个 Type-C 同时接原生 USB 和 USB-UART。",
+      "LDO：CJ1117B-3.3（SOT-223）、ME6217C33M5G（500mA SOT-23-5）；按压差/电流/输出电容选；参考外围 10uF+100nF 输入、1uF/10uF+100nF 输出。",
+      "Buck：SY8113BADC（5-18V→5V）、SY8089AAC（5V→3.3V/1.1V，2.2uH）；反馈电阻 1%，按 Vout 公式计算，核对电感饱和电流和输出电容。",
+      "显示偏压：RY3730 升压 + 二极管电荷泵；按屏规格配置 R1/R2 得 AVDD/VGH/VGL；背光电流由 Rset 配置，PWM 调光。",
+      "摄像头 LDO：XC6206P282MR（2.8V）；按 OV2640/OV5640 的 AVDD/DVDD/DOVDD 要求核对，模组内部自带 LDO 时不要重复供电。",
+      "RF 匹配：2.2uH、12pF/22Ω、U.FL/天线；50Ω 走线、模块 BOM 选贴（RTL8189FTV / AP6212 等）。",
+      "MCU：MSPM0G3507（48pin）、D133EBS、ESP32-S3R8N8；各自核对电源域/VCORE/PSRAM/strapping/RSOC/ROSC 等特殊引脚。",
+      "精密电阻：ROSC 100kΩ 0.1%；电流采样/反馈/终端 1%；普通上下拉 5%。",
+      "特殊情况：4.7kΩ+10nF 复位（MSPM0）、4.7kΩ+1uF 复位/BOOT（ESP32-S3）、10kΩ+100nF 复位（F103/天空星）；不能混用，按 MCU 数据手册。",
+      "特殊上拉：开漏 IO 用 270Ω 串阻 + 4.7kΩ 上拉，另留 0Ω/NC 选择 3.3V/5V；I2C 2kΩ 上拉（摄像头/触摸/模块）按总线电容选。",
+      "RF/显示/摄像头：100Ω LVDS 差分、90Ω USB 差分、50Ω RF、22Ω 串阻、10pF/12pF/15pF/18pF C0G、0Ω/NC BOM 选项、10uF/100nF 本地去耦。"
+    ],
+    "newCombos": [
+      "USB-UART 调试：Type-C → ESD/保险丝 → CH340E/K → MCU UART/BSL；DTR/RTS 接自动下载三极管；复位/BOOT 按键保留。",
+      "ESP32-S3 下载：Type-C → CH334F USB Hub → CH340K UART + ESP32-S3 原生 USB；DTR/RTS 自动复位/BOOT；40MHz+12MHz 双晶振。",
+      "多电源域 MCU：5-18V → Buck 5V → Buck 3.3V + Buck 1.1V；每路独立 2.2uH/10uH、10uF+100nF、1% 反馈；核心/IO/PSRAM 各自去耦；CPU 底部 GND 多过孔。",
+      "显示板：LVDS 100Ω 差分/等长；RGB565 分组可换；屏偏压 +9.6V/+18V/-6V/3.3V 用升压/电荷泵 + 可调分压；背光恒流 + PWM；FPC 上接/下接、可选 JTAG 与触摸互斥。",
+      "摄像头：2.8V LDO、I2C 2kΩ 上拉、24pin FPC、AVDD/DVDD/DOVDD 核对；DVP 信号与 WiFi/以太网天线远离开。",
+      "NOR/NAND：同一 8pin 封装、CS/WP/HOLD 10kΩ 上拉、100nF、QSPI 50mil 等长；TF 卡 ESD + 100nF + 检测 10kΩ 上拉。",
+      "RF：模块 BOM 选贴 + 50Ω 匹配 + 2.2uH/12pF + 天线/屏蔽 + 地过孔。"
+    ],
+    "newPitfalls": [
+      "复位 RC 不能照抄：MSPM0 用 4.7kΩ+10nF，ESP32-S3 用 4.7kΩ+1uF，F103/天空星用 10kΩ+100nF；按 MCU 手册/内部 RC 选。",
+      "ROSC/晶振/时钟校准的精密电阻/电容（0.1%、C0G）不能省；ROSC 不用 5% 电阻。",
+      "开漏 IO 的上拉电源（3.3V/5V）用 0Ω/NC 选项，不能把 5V 上拉到不耐压的 IO；270Ω 串阻保护。",
+      "多电源域板：1.1V/1.8V/3.3V 每路独立 Buck/LDO、独立反馈/去耦；CPU 底部 GND 焊盘要就打过孔；不要把所有电源并成一路。",
+      "显示板：LVDS 100Ω 跨/差分对、等长；RGB 分组可换；屏偏压/RGB 背光电流按屏规格改电阻分压，不能盲抄 9.6V/18V/-6V。",
+      "屏 FPC 上接/下接、同向/反向、RTP/CTP/JTAG 复用要按结构/配置确认；可选 0Ω/NC 要写清默认装配。",
+      "NOR/NAND 共用封装：CS/WP/HOLD 必须上拉、长度匹配；TF 卡加 ESD；TF 插入占用引脚与外设复用要写清。",
+      "RF：50Ω 匹配、2.2uH/12pF、模块 BOM 选贴、天线/地铺铜；不要把 WiFi 模块的 0Ω/NC 选项全部照贴。",
+      "摄像头：OV2640/OV5640 的 AVDD/DVDD/DOVDD 不同；模组内部带 LDO 时不要重复供电；I2C 上拉按模块选。",
+      "ESP32-S3：原生 USB 与 CH340 通过 Hub 共享；DTR/RTS 自动下载与 BOOT/RESET 不能冲突；GPIO0/strapping 脚不能被外设占用。",
+      "外部 PSRAM/Flash 与内部 PSRAM 型号选贴；R8 内部 PSRAM 与外部器件 BOM 对照，避免重复贴/漏贴。"
+    ]
+  }
+}
