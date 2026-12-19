@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Yichuang EDA schematic layout",
+    "title": "LCEDA schematic layout",
     "description": "Before drawing a board or schematic, outputs a component list and footprint list for the user to choose from, then re-lays out an EasyEDA Pro schematic by zone template: places components, draws module frames and titles, rebuilds net labels, and verifies the netlist is unchanged. Installs the lceda-schematic-layout skill; requires the easyeda-api skill and a running EDA bridge."
   }
 }

@@ -1,4 +1,4 @@
-# 一创EDA · 规则驱动的原理图/PCB AI 设计 Skill
+# 立创EDA · 规则驱动的原理图/PCB AI 设计 Skill
 
 > 公开仓库：https://github.com/Gongqibin/lceda-ai-hardware-skill
 > 参赛话题：`#嘉立创EDA AI生态热身赛`
@@ -120,7 +120,7 @@
 1. **DSH 原生插件**：确认 DSH 已安装并启用 `easyeda-api`，在 **插件（Plugins）→ 添加插件（Add plugin）** 选择 `plugin/` 文件夹并启用。
 2. **通用 Agent Skill**：把 `platforms/agent-skill/lceda-schematic-layout/` 放到宿主的技能目录（例如部分 Claude Code 版本的 `~/.claude/skills/`；其他宿主以实际界面/文档为准）。
 3. **豆包技能**：豆包桌面端 **技能 → 导入技能**，选择 `platforms/doubao-skill/lceda-schematic-layout/` 文件夹。
-4. **豆包知识库流程版**：在豆包知识库上传 `platforms/doubao-knowledge-base/` 的 `00`—`11` 文档，或上传 `合集/一创EDA-豆包知识库流程版-合集.md`，然后粘贴 `00-开始使用与总流程.md` 中的推荐指令。
+4. **豆包知识库流程版**：在豆包知识库上传 `platforms/doubao-knowledge-base/` 的 `00`—`11` 文档，或上传 `合集/立创EDA-豆包知识库流程版-合集.md`，然后粘贴 `00-开始使用与总流程.md` 中的推荐指令。
 
 各平台的能力边界和安装细节见 [platforms/README.md](platforms/README.md)。
 
@@ -167,4 +167,5 @@
 - 2026-12-18：创建 GitHub 公开仓库 `Gongqibin/lceda-ai-hardware-skill` 并推送 `main`；设置仓库主题与真实作者身份。
 - 2026-12-19：加入 STM32F103C8T6 经典最小系统的 `.eprj3` 源码、原理图、PCB 预览、逐条审核表和本次生成过程录屏。
 - 2026-12-19：加入多平台支持：通用 Agent Skill、豆包技能、豆包知识库流程版（12 份 Markdown 分册 + 单文件合集 + 提示词）；DSH 插件版本升到 1.2.0。
+- 2026-12-19：把插件显示名统一为“立创EDA原理图排版设计”，英文名改为“LCEDA schematic layout”，版本 1.2.1。
 - 后续 commit 记录实际功能、测试、修复与最终发布材料。

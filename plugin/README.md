@@ -1,4 +1,4 @@
-# 一创EDA原理图排版设计（lceda-schematic-layout）
+# 立创EDA原理图排版设计（lceda-schematic-layout）
 
 一个 DeepSeek Harness 插件：注册 `lceda-schematic-layout` 技能，教 Agent 用 `easyeda-api` 桥接把嘉立创EDA专业版（EasyEDA Pro）原理图按参考模板重新排版。
 
@@ -19,7 +19,7 @@
 ## 技能名
 
 - Skill：`lceda-schematic-layout`
-- 插件显示名：**一创EDA原理图排版设计**
+- 插件显示名：**立创EDA原理图排版设计**
 
 安装并启用后，Agent 的可用技能里会出现 `lceda-schematic-layout`，也可以在对话里说“按这个模板排版原理图”来触发。
 
